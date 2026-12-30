@@ -1,4 +1,4 @@
-// Menu của chủ phòng, dùng chung cho cả 3 game bài tây. Tạo 1 lần rồi gắn lại sau mỗi lần vẽ,
+// Menu của chủ phòng, dùng chung cho các game bài tây. Tạo 1 lần rồi gắn lại sau mỗi lần vẽ,
 // để menu đang mở (hay nút đang chờ bấm lần 2) không bị đóng khi người khác vừa đi một nước.
 import "./style.css";
 import type { ClientMessage } from "../room/protocol";

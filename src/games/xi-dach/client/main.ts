@@ -1,6 +1,6 @@
 // Vẽ bàn Xì dách. Nhập tên, phòng chờ và nối mạng do khung chung lo (src/shared/card-table/client.ts).
 import type { TableContext, TableGame } from "../../../shared/card-table/client";
-import { add, button, cardRow, chips, el } from "../../../shared/card-table/dom";
+import { add, button, cardRow, chips, choice, el } from "../../../shared/card-table/dom";
 import { roundTable } from "../../../shared/card-table/round-table";
 import type { HandValue } from "../core/hand";
 import type { Config, Settlement } from "../core/types";
@@ -139,20 +139,6 @@ function renderTable(v: XiDachView, ctx: TableContext): HTMLElement {
         )
       : null,
   );
-}
-
-/** Hàng nút chọn 1 giá trị. `set` null = chỉ xem. */
-function choice<T>(label: string, options: [T, string][], current: T, set: ((value: T) => void) | null): HTMLElement {
-  const row = el("div", "ct-row");
-  row.setAttribute("role", "group");
-  row.setAttribute("aria-label", label);
-  for (const [value, text] of options) {
-    const b = button(text, () => set?.(value));
-    b.setAttribute("aria-pressed", String(value === current));
-    b.disabled = set === null;
-    row.appendChild(b);
-  }
-  return add(el("div", "ct-label"), el("span", "", label), row);
 }
 
 function renderConfig(raw: unknown, set: ((config: unknown) => void) | null): HTMLElement {

@@ -1,4 +1,4 @@
-// Khung client chung cho Poker và Xì dách: nhập tên/mã phòng, phòng chờ, nối mạng, vào lại sau F5.
+// Khung client chung cho Poker, Xì dách, Tiến lên: nhập tên/mã phòng, phòng chờ, nối mạng, vào lại sau F5.
 // Mỗi game chỉ khai báo `TableGame` và tự vẽ bàn chơi của mình. Cùng khuôn với Câu cá.
 import "./style.css";
 import { getOrCreateToken } from "../room/identity";

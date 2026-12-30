@@ -1,4 +1,4 @@
-// Hàm vẽ DOM nhỏ dùng chung cho các bàn bài tây (Poker, Xì dách).
+// Hàm vẽ DOM nhỏ dùng chung cho các bàn bài tây.
 import type { Card } from "../../games/cau-ca/core/types";
 import { isRed } from "../../games/cau-ca/core/rules";
 
@@ -36,6 +36,20 @@ export function sureButton(text: string, action: () => void, needSure = () => tr
   return b;
 }
 
+/** Hàng nút chọn 1 giá trị. `set` null = chỉ xem. */
+export function choice<T>(label: string, options: [T, string][], current: T, set: ((value: T) => void) | null): HTMLElement {
+  const row = el("div", "ct-row");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", label);
+  for (const [value, text] of options) {
+    const b = button(text, () => set?.(value));
+    b.setAttribute("aria-pressed", String(value === current));
+    b.disabled = set === null;
+    row.appendChild(b);
+  }
+  return add(el("div", "ct-label"), el("span", "", label), row);
+}
+
 export function toast(message: string): void {
   const note = el("div", "ct-toast", message);
   note.setAttribute("role", "alert");
@@ -50,6 +64,9 @@ const SUITS = { h: "♥", d: "♦", s: "♠", c: "♣" };
 const SUIT_NAMES = { h: "cơ", d: "rô", s: "bích", c: "chuồn" };
 // U+FE0E: ép vẽ chất bài dạng chữ, không thành emoji màu trên điện thoại.
 const suitText = (c: Card) => `${SUITS[c.suit]}\uFE0E`;
+
+/** Tên lá để đưa vào câu, vd "3♠". */
+export const cardLabel = (c: Card) => RANKS[c.rank] + suitText(c);
 
 /** Lá ngửa, hoặc lá úp nếu `card` là null. */
 export function cardFace(card: Card | null, extra = ""): HTMLElement {

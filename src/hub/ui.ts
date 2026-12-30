@@ -9,7 +9,7 @@
 // dòng ghi chú ngay dưới thẻ, không dẫn đi đâu cả.
 
 import "./style.css";
-export type HubGameId = "bang" | "werewolf" | "cau-ca" | "poker" | "xi-dach" | "mahjong" | "coup";
+export type HubGameId = "bang" | "werewolf" | "cau-ca" | "poker" | "xi-dach" | "tien-len" | "mahjong" | "coup";
 
 // Bản Beta song song (docs/roadmap/LO-TRINH.md) — trước đây chỉ có ở màn
 // "Chọn cách chơi" riêng của Bang! (src/games/bang/client/ui.ts's
@@ -88,6 +88,16 @@ const GAMES: HubGameEntry[] = [
     posterIsWordmark: false,
     description: "Rút bài sao cho gần 21 mà không quắc, so với nhà cái. Xì bàng ăn 3, xì dách và ngũ linh ăn 2.",
     playersHint: "2–8 người",
+    locked: false,
+    group: "bai-tay",
+  },
+  {
+    id: "tien-len",
+    title: "Tiến lên",
+    posterGlyph: "3♠ 2♥",
+    posterIsWordmark: false,
+    description: "Tiến lên miền Nam: đánh hết 13 lá trước là nhất. Có chặt heo, thối heo, cóng và tới trắng.",
+    playersHint: "2–4 người",
     locked: false,
     group: "bai-tay",
   },

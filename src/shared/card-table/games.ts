@@ -3,6 +3,7 @@ export const CARD_GAMES = [
   { id: "cau-ca", title: "Câu cá" },
   { id: "poker", title: "Poker" },
   { id: "xi-dach", title: "Xì dách" },
+  { id: "tien-len", title: "Tiến lên" },
 ] as const;
 
 export type CardGameId = (typeof CARD_GAMES)[number]["id"];

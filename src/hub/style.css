@@ -125,7 +125,8 @@
 
 .hub-card__poster--cau-ca,
 .hub-card__poster--poker,
-.hub-card__poster--xi-dach {
+.hub-card__poster--xi-dach,
+.hub-card__poster--tien-len {
   color: #fff;
   background: radial-gradient(120% 140% at 30% 15%, #2c7a57 0%, #124030 80%);
 }

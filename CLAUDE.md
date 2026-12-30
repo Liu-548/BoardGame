@@ -42,7 +42,7 @@ src/
     index.ts       ← Worker entry CHUNG mọi game: định tuyến /room/<mã> → Bang!,
                       /werewolf/room/<mã> → Ma Sói (dời khỏi bang/server/ 2026-11-06)
   shared/room/     ← khung phòng chung (BaseRoom, net, protocol...) — Ma Sói dùng
-  shared/card-table/ ← khung client chung cho bàn bài tây (Poker, Xì dách): mỗi game chỉ
+  shared/card-table/ ← khung client chung cho bàn bài tây (Poker, Xì dách, Tiến lên): mỗi game chỉ
                       khai báo `TableGame` và tự vẽ bàn của mình
   shared/style.css ← CSS chung mọi màn (biến màu, Tối, cỡ chữ, button/input, dialog)
   shared/beta-link.ts, shared/css.d.ts ← link Beta (Sảnh + Bang!), kiểu cho import CSS
@@ -81,7 +81,7 @@ src/
       tools/sprites/ ← script sinh ảnh lá bài (generate-sprites.py) + README ảnh.
                         KHÔNG để trong public/ (mọi thứ trong public/ bị đưa lên web)
     werewolf/        ← Ma Sói: core/ server/ client/ assets/ (cùng quy tắc như bang/)
-    poker/, xi-dach/ ← Poker, Xì dách: core/ server/ client/. Bộ bài 52 lá + kiểu Card lấy
+    poker/, xi-dach/, tien-len/ ← Poker, Xì dách, Tiến lên: core/ server/ client/. Bộ bài 52 lá + kiểu Card lấy
                         từ cau-ca/core, phần nhập tên/phòng chờ/nối mạng từ shared/card-table/
     mahjong/         ← MỚI, CHỈ LÀ PLACEHOLDER — chưa có code thật, xem README.md
     coup/            ← MỚI, CHỈ LÀ PLACEHOLDER — chưa có code thật, xem README.md
@@ -271,7 +271,7 @@ Còn lại Jeff The Clown trong `docs/bang/rules/House_Rule.txt` mục I (nên l
 
 **Ma Sói (game thứ 2, đặc tả ở `docs/werewolf/`, làm theo `03-XAY-DUNG.md`, mỗi lần 1 việc):** **W1-W10 XONG (2026-11-05, đã merge vào `main`, chưa deploy)** — core + khung phòng chung `src/shared/room/` + `WerewolfRoom` + client + thẻ ở Sảnh; M-01..M-10 đã kiểm (xem CHANGELOG). Thêm **Thư viện vai** (2026-11-05, `ROLE_INFO` ở `client/turn.ts`, xem CHANGELOG). Thêm **8 vai mới + Trưởng làng** (2026-11-05, luật 01-LUAT mục 12, test `roles.test.ts`). Để sau: bể role, hoà phiếu bầu lại (01-LUAT mục 10).
 
-**Nhóm "Bài tây" ở Sảnh (2026-12-30):** Câu cá, Poker, Xì dách nằm chung mục riêng (`group: "bai-tay"` trong `src/hub/ui.ts`). Luật ở `docs/poker/01-LUAT.md` và `docs/xi-dach/01-LUAT.md`. 1 "trận" = nhiều ván nối tiếp trong cùng 1 `GameState` (giữ chip + rng giữa các ván). Chủ phòng đổi nhanh giữa 3 game này ở menu ☰ (`shared/card-table/host-menu.ts`, `BaseRoom.handleSwitchGame()`). Chưa merge vào `main`, chưa deploy.
+**Nhóm "Bài tây" ở Sảnh (2026-12-30):** Câu cá, Poker, Xì dách, Tiến lên nằm chung mục riêng (`group: "bai-tay"` trong `src/hub/ui.ts`). Luật ở `docs/poker/01-LUAT.md`, `docs/xi-dach/01-LUAT.md` và `docs/tien-len/01-LUAT.md`. 1 "trận" = nhiều ván nối tiếp trong cùng 1 `GameState` (giữ chip + rng giữa các ván). Chủ phòng đổi nhanh giữa 4 game này ở menu ☰ (`shared/card-table/host-menu.ts`, `BaseRoom.handleSwitchGame()`). Chưa merge vào `main`, chưa deploy.
 
 > **Lịch sử đầy đủ từng đợt làm việc** (rất dài — chi tiết từng quyết định, từng lần tự kiểm, từng đợt code) đã chuyển sang `CHANGELOG.md`. Đọc file đó khi cần biết TẠI SAO/THẾ NÀO một tính năng cụ thể đã được cài, hoặc còn thiếu gì ở 1 đợt cũ.
 

@@ -6,10 +6,12 @@ export interface CardRoomEnv {
   CAU_CA_ROOM: DurableObjectNamespace;
   POKER_ROOM: DurableObjectNamespace;
   XI_DACH_ROOM: DurableObjectNamespace;
+  TIEN_LEN_ROOM: DurableObjectNamespace;
 }
 
 export const cardRooms = (env: CardRoomEnv): Record<CardGameId, DurableObjectNamespace> => ({
   "cau-ca": env.CAU_CA_ROOM,
   poker: env.POKER_ROOM,
   "xi-dach": env.XI_DACH_ROOM,
+  "tien-len": env.TIEN_LEN_ROOM,
 });

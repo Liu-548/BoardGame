@@ -13,6 +13,7 @@ import { CARD_GAMES } from "./shared/card-table/games";
 import type { CardGameId, NextGame } from "./shared/card-table/games";
 import { pokerGame } from "./games/poker/client/main";
 import { xiDachGame } from "./games/xi-dach/client/main";
+import { tienLenGame } from "./games/tien-len/client/main";
 
 const root = document.getElementById("game-root") as HTMLDivElement;
 
@@ -34,7 +35,7 @@ function onSelectGame(id: HubGameId): void {
   } else if (id === "werewolf") {
     document.body.classList.remove("landing-bg");
     mountWerewolf(root, showHub);
-  } else if (id === "cau-ca" || id === "poker" || id === "xi-dach") {
+  } else if (id !== "mahjong" && id !== "coup") {
     openCardGame(id);
   }
 }
@@ -43,7 +44,8 @@ function openCardGame(id: CardGameId, session?: NextGame["session"]): void {
   document.body.classList.remove("landing-bg");
   if (id === "cau-ca") mountCauCa(root, exitCardGame, session);
   else if (id === "poker") mountTableGame(pokerGame, root, exitCardGame, session);
-  else mountTableGame(xiDachGame, root, exitCardGame, session);
+  else if (id === "xi-dach") mountTableGame(xiDachGame, root, exitCardGame, session);
+  else mountTableGame(tienLenGame, root, exitCardGame, session);
 }
 
 // Rời game bài tây: về Sảnh, hoặc sang thẳng game chủ phòng vừa đổi (`next`).
@@ -63,7 +65,8 @@ if (
   !resumeWerewolf(root, showHub) &&
   !resumeCauCa(root, exitCardGame) &&
   !resumeTableGame(pokerGame, root, exitCardGame) &&
-  !resumeTableGame(xiDachGame, root, exitCardGame)
+  !resumeTableGame(xiDachGame, root, exitCardGame) &&
+  !resumeTableGame(tienLenGame, root, exitCardGame)
 ) {
   showHub();
 }

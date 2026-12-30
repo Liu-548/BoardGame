@@ -2012,3 +2012,13 @@ Luật chốt với chủ dự án trước khi viết `core/`: `docs/poker/01-L
 - Xì dách: tới lượt cái xét thì chạm thẳng vào ô người chơi (cả ô là nút) thay cho nút "Xét" riêng. Bài nhà cái chỉ hiện ở giữa bàn. Câu cá: số lá nọc dời vào giữa bàn.
 - Hàng bài chung đặt sát trên để khung nút dính đáy không che trên máy thấp; xoay ngang thì ô người chơi dẹt lại.
 - Kiểm: Playwright nhân Chrome + Safari, bàn 8 người ở 8 cỡ màn hình (Câu cá 4 người, chơi hết ván), không ô nào đè nhau hay tràn, 4 máy thấy cùng một thứ tự ngồi.
+
+## Tiến lên miền Nam (2026-12-30)
+
+Luật: `docs/tien-len/01-LUAT.md` (chỗ tự chọn có dấu (*)).
+
+- Dùng lại nguyên khung bài tây: phòng chờ, bàn tròn, đồng hồ, F5 vào lại, menu đổi game (giờ là 4 game). Hàm `choice()` dời từ Xì dách sang `card-table/dom.ts` để dùng chung.
+- `core/combo.ts` nhận bộ và so đè/chặt, client dùng chung để bật/tắt nút Đánh và báo "Chưa thành bộ"/"Chưa đè được". Server vẫn kiểm lại từng nước.
+- Tay 13 lá xếp 7 lá mỗi hàng trên điện thoại dọc, 1 hàng khi xoay ngang. Hết ván thì lật bài còn lại của mọi người.
+- `wrangler.jsonc`: migration v9 (`TienLenRoom`). Vẫn phải ghép code 3 game cờ (v4–v6) trước khi deploy.
+- Kiểm: 72 test mới (có bot chơi 60 trận), Playwright nhân Chrome + Safari ở 8 cỡ màn hình, chơi hết trận 5 ván với 2, 3, 4 người. Sảnh 12 lá và chặt heo được dựng giả để xem giao diện. Chưa thử điện thoại thật.
