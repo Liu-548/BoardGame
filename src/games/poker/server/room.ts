@@ -1,6 +1,8 @@
 // Phòng Poker = khung phòng chung + adapter (giống Câu cá). Không chứa luật.
 import { BaseRoom } from "../../../shared/room/base-room";
 import type { GameAdapter } from "../../../shared/room/base-room";
+import { cardRooms } from "../../../shared/room/card-rooms";
+import type { CardRoomEnv } from "../../../shared/room/card-rooms";
 import { reduce } from "../core/reduce";
 import { setupGame } from "../core/setup";
 import type { Action, GameState } from "../core/types";
@@ -25,7 +27,7 @@ const adapter: GameAdapter<GameState, Action, PokerView, Config> = {
 };
 
 export class PokerRoom extends BaseRoom<GameState, Action, PokerView, Config> {
-  constructor(ctx: DurableObjectState, env: { DEV_TOOLS?: string }) {
-    super(ctx, adapter, env.DEV_TOOLS === "1");
+  constructor(ctx: DurableObjectState, env: CardRoomEnv) {
+    super(ctx, adapter, env.DEV_TOOLS === "1", cardRooms(env));
   }
 }

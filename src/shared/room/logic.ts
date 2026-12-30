@@ -48,6 +48,14 @@ export function decideJoin(
   return { kind: "new_seat", display: name.display };
 }
 
+/** Có nhận được nhóm `incoming` đang đổi từ game khác sang phòng này không. Trả lý do từ chối, null = nhận. */
+export function rejectImport(seats: Seat[], connectedIds: ReadonlySet<string>, incoming: Seat[], maxPlayers: number): string | null {
+  if (incoming.length > maxPlayers) return `Game này tối đa ${maxPlayers} người, phòng đang có ${incoming.length}`;
+  const tokens = new Set(incoming.map((s) => s.token));
+  const strangers = seats.some((s) => connectedIds.has(s.playerId) && !tokens.has(s.token));
+  return strangers ? "Mã phòng này đang có nhóm khác dùng ở game đó" : null;
+}
+
 // D-30: băm FNV-1a 32-bit của JSON — chỉ để so "view có đổi không", không cần mật mã.
 export function viewHash(view: unknown): string {
   const text = JSON.stringify(view);

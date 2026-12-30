@@ -1997,3 +1997,11 @@ Luật chốt với chủ dự án trước khi viết `core/`: `docs/poker/01-L
 - `wrangler.jsonc`: migration dùng tag v7 (Poker), v8 (Xì dách). v4–v6 đã dành cho cờ vua/cờ tướng/cờ vây, nên **phải ghép code 3 game cờ trước khi deploy**.
 - Kiểm: `tsc --noEmit` sạch, 1003 test pass (có bot chơi 300 trận Poker, 500 trận Xì dách, tổng chip luôn khớp). Bộ chấm bài Poker khớp tần suất chuẩn trên cả 2.598.960 tay 5 lá. Tự chơi bằng Playwright + `wrangler dev` ở cỡ điện thoại và máy tính (Poker 3 và 8 người, Xì dách 3 người đủ 10 ván), không lỗi console. Chưa thử trên điện thoại thật.
 - **Kiểm và sửa trên điện thoại (cùng ngày)**: 8 máy giả lập cùng 1 bàn 8 người (320×568 tới 430×932, xoay ngang 844×390 và 667×375, chữ Lớn, giao diện Sáng), chạy cả nhân Chrome lẫn nhân Safari (WebKit). Lỗi tìm thấy và đã sửa trong `card-table/style.css`: xoay ngang thì khung nút che lá chung, máy nhỏ/chữ to thì lá thứ 5 rớt dòng, nút xoay ngang chỉ cao 36px (giờ 44px). Đã thử tắt server 3 giây (tự nối lại, giữ nguyên bài) và bỏ máy quá 30 giây (máy đi giúp, bàn chạy tiếp). Vẫn chưa thử trên điện thoại thật.
+
+## Chủ phòng đổi nhanh sang game bài tây khác (2026-12-30)
+
+- Menu chủ phòng (`src/shared/card-table/host-menu.ts`, dùng chung Câu cá/Poker/Xì dách): ở phòng chờ hiện sẵn, trong trận bấm ☰. Có "Đổi cả phòng sang…" và "Huỷ trận" (dời từ cuối trang lên). Đang chơi thì phải bấm 2 lần vì trận hiện tại bị huỷ.
+- **Cách chạy**: mỗi game vẫn là 1 Durable Object riêng. Phòng cũ gửi danh sách ghế sang phòng cùng mã của game mới (`/import`, chỉ gọi được từ phòng khác), dọn phòng mình, rồi báo `switch_game` để mọi máy tự nối qua. Giữ mã phòng, tên, thứ tự ghế nên chủ phòng không đổi. Chip không mang theo.
+- Ai rớt mạng đúng lúc đổi: mở lại trong 30 phút được dẫn sang game mới (`MOVED_KEY`). Mã phòng đang có nhóm khác dùng ở game kia, hoặc quá số người tối đa (Câu cá 4 người) thì từ chối, cả phòng ở yên.
+- `RoomClient` bỏ qua tin tới trễ sau khi đã rời phòng (trước đây có thể vẽ đè lên màn mới).
+- Kiểm: 1006 test, Playwright 6 máy trên nhân Chrome và Safari: đổi vòng Poker → Xì dách → Câu cá → Poker, F5, rớt mạng lúc đổi, khách giả lệnh bị chặn. Chưa làm cho Bang!/Ma Sói.

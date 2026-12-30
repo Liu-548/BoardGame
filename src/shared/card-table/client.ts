@@ -4,7 +4,10 @@ import "./style.css";
 import { getOrCreateToken } from "../room/identity";
 import { RoomClient } from "../room/net";
 import type { ServerMessage } from "../room/protocol";
-import { add, button, el } from "./dom";
+import { add, button, el, sureButton, toast } from "./dom";
+import { isCardGame } from "./games";
+import type { CardGameId, NextGame } from "./games";
+import { createHostMenu } from "./host-menu";
 
 type Lobby = Extract<ServerMessage, { type: "lobby" }>;
 
@@ -17,7 +20,7 @@ export interface TableContext {
 }
 
 export interface TableGame<V> {
-  id: string; // cũng là đường dẫn server: /<id>/room/<mã>
+  id: CardGameId; // cũng là đường dẫn server: /<id>/room/<mã>
   title: string;
   intro: string;
   rules: string[];
@@ -29,14 +32,10 @@ export interface TableGame<V> {
   renderTable(view: V, ctx: TableContext): HTMLElement;
 }
 
-interface Session {
-  name: string;
-  code: string;
-}
+type Session = NextGame["session"];
 
 const NAME_KEY = "card-table:name";
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const CONFIRM_MS = 3000;
 const sessionKey = (id: string) => `${id}:session`;
 
 // Trình duyệt có thể chặn storage (chế độ riêng tư): khi đó chỉ mất phần ghi nhớ, game vẫn chạy.
@@ -61,14 +60,14 @@ function makeCode(): string {
 }
 
 /** Gọi lúc mở trang: tab này đang ở trong phòng thì vào lại, trả true. */
-export function resumeTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit: () => void): boolean {
+export function resumeTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit: (next?: NextGame) => void): boolean {
   const raw = read(() => sessionStorage.getItem(sessionKey(game.id)));
   if (!raw) return false;
   mountTableGame(game, root, onExit, JSON.parse(raw) as Session);
   return true;
 }
 
-export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit: () => void, resume?: Session): void {
+export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit: (next?: NextGame) => void, resume?: Session): void {
   let conn: RoomClient | null = null;
   let myId = "";
   let roomCode = "";
@@ -76,6 +75,11 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
   let view: V | null = null;
   let dismissedEnded = false; // đã bấm "Về phòng chờ" sau khi hết trận
   let draft: Session = { name: read(() => localStorage.getItem(NAME_KEY)), code: "" };
+
+  // Tạo 1 lần rồi gắn lại mỗi lần vẽ, để phần đang mở không tự đóng khi bàn đổi trạng thái.
+  const menu = createHostMenu(game.id, (message) => conn?.send(message));
+  const leaveButton = sureButton("Rời phòng", () => leave());
+  const rules = add(el("details", "ct-rules"), el("summary", "", "Luật chơi tóm tắt"), add(el("ul"), ...game.rules.map((rule) => el("li", "", rule))));
 
   // Đồng hồ: chỉ sửa chữ, không vẽ lại cả màn.
   const clock = setInterval(updateClock, 250);
@@ -97,11 +101,11 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
     store(() => sessionStorage.removeItem(sessionKey(game.id)));
   }
 
-  function leave(): void {
+  function leave(next?: NextGame): void {
     disconnect();
     clearInterval(clock);
     root.replaceChildren();
-    onExit();
+    onExit(next);
   }
 
   function join(session: Session): void {
@@ -126,6 +130,9 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
         return showForm(m.reason);
       case "error":
         return toast(m.message);
+      case "switch_game":
+        if (isCardGame(m.game)) leave({ game: m.game, session: draft });
+        return;
       case "lobby":
         lobby = m;
         // Trận bị huỷ → về phòng chờ. Trận đã hết thì giữ bảng kết quả tới khi tự bấm "Về phòng chờ".
@@ -139,33 +146,6 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
         return refresh();
       }
     }
-  }
-
-  function toast(message: string): void {
-    const note = el("div", "ct-toast", message);
-    note.setAttribute("role", "alert");
-    document.body.appendChild(note);
-    setTimeout(() => note.remove(), 2500);
-  }
-
-  // Bấm 2 lần mới làm, tránh lỡ tay giữa trận.
-  function sureButton(text: string, action: () => void): HTMLButtonElement {
-    const b = button(text, () => {
-      if (b.dataset.sure) return action();
-      b.dataset.sure = "1";
-      b.textContent = "Bấm lần nữa để chắc chắn";
-      setTimeout(() => {
-        delete b.dataset.sure;
-        b.textContent = text;
-      }, CONFIRM_MS);
-    }, "ct-btn--ghost");
-    return b;
-  }
-  const leaveButton = () => sureButton("Rời phòng", leave);
-
-  function rulesBox(): HTMLElement {
-    const list = add(el("ul"), ...game.rules.map((r) => el("li", "", r)));
-    return add(el("details", "ct-rules"), el("summary", "", "Luật chơi tóm tắt"), list);
   }
 
   function showForm(error: string | null): void {
@@ -195,9 +175,9 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
         el("div", "ct-row"),
         submit,
         button("Tạo mã mới", () => (code.value = makeCode())),
-        button("Về Sảnh", leave, "ct-btn--ghost"),
+        button("Về Sảnh", () => leave(), "ct-btn--ghost"),
       ),
-      rulesBox(),
+      rules,
     );
     root.replaceChildren(form);
   }
@@ -228,13 +208,16 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
       list,
       game.renderConfig?.(l.config, setConfig) ?? null,
       status ? el("p", "ct-muted", status) : null,
-      add(el("div", "ct-row"), isOwner && !l.inGame ? start : null, leaveButton()),
-      rulesBox(),
+      menu.panel,
+      add(el("div", "ct-row"), isOwner && !l.inGame ? start : null, leaveButton),
+      rules,
     );
   }
 
   function refresh(): void {
     if (!myId || !lobby) return;
+    const atTable = view !== null && !game.isOver(view);
+    menu.update(myId === lobby.ownerId, atTable, atTable || lobby.inGame);
     if (view === null) return root.replaceChildren(renderLobby(lobby));
     const isOwner = myId === lobby.ownerId;
     const over = game.isOver(view);
@@ -251,7 +234,8 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
     root.replaceChildren(
       add(
         el("div", "ct-screen"),
-        add(el("div", "ct-row ct-top"), el("span", "ct-muted", `Phòng ${roomCode}`), el("span", "ct-clock"), leaveButton()),
+        add(el("div", "ct-row ct-top"), el("span", "ct-muted", `Phòng ${roomCode}`), el("span", "ct-clock"), menu.toggle, leaveButton),
+        menu.panel,
         table,
         over
           ? add(
@@ -259,10 +243,8 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
               isOwner ? button("Trận mới", () => conn?.send({ type: "start_game" }), "ct-btn--primary") : null,
               toLobby,
             )
-          : isOwner
-            ? add(el("div", "ct-row"), sureButton("Huỷ trận, về phòng chờ", () => conn?.send({ type: "return_to_lobby" })))
-            : null,
-        rulesBox(),
+          : null,
+        rules,
       ),
     );
     updateClock();

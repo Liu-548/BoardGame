@@ -1,6 +1,8 @@
 // Phòng Xì dách = khung phòng chung + adapter (giống Câu cá). Không chứa luật.
 import { BaseRoom } from "../../../shared/room/base-room";
 import type { GameAdapter } from "../../../shared/room/base-room";
+import { cardRooms } from "../../../shared/room/card-rooms";
+import type { CardRoomEnv } from "../../../shared/room/card-rooms";
 import { reduce } from "../core/reduce";
 import { defaultConfig, sanitizeConfig, setupGame, validateConfig } from "../core/setup";
 import type { Action, Config, GameState } from "../core/types";
@@ -23,7 +25,7 @@ const adapter: GameAdapter<GameState, Action, XiDachView, Config> = {
 };
 
 export class XiDachRoom extends BaseRoom<GameState, Action, XiDachView, Config> {
-  constructor(ctx: DurableObjectState, env: { DEV_TOOLS?: string }) {
-    super(ctx, adapter, env.DEV_TOOLS === "1");
+  constructor(ctx: DurableObjectState, env: CardRoomEnv) {
+    super(ctx, adapter, env.DEV_TOOLS === "1", cardRooms(env));
   }
 }

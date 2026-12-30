@@ -2,7 +2,7 @@
 // Tuân thủ CLAUDE.md: acceptWebSocket + webSocketMessage/Close/Error (quy tắc 7), không setTimeout/
 // setInterval (8), không fetch treo (9). Mọi thứ cần nhớ nằm trong ctx.storage hoặc attachment socket.
 import type { ClientMessage, LobbyPlayer, ServerMessage } from "./protocol";
-import { decideJoin, pickOwner, viewHash } from "./logic";
+import { decideJoin, pickOwner, rejectImport, viewHash } from "./logic";
 import type { Seat } from "./logic";
 
 export interface GameAdapter<S, A, V, C> {
@@ -30,6 +30,11 @@ interface SocketAttachment {
   lastViewHash: string | null;
 }
 
+interface Moved {
+  game: string;
+  at: number;
+}
+
 interface StoredConfig<C> {
   config: C | null; // null = dùng bộ gợi ý theo số người
 }
@@ -38,6 +43,10 @@ const SEATS_KEY = "seats";
 const GAME_KEY = "game";
 const CONFIG_KEY = "config";
 const TEST_ROLES_KEY = "testRoles";
+const CODE_KEY = "code"; // mã phòng, để tìm phòng cùng mã ở game khác
+const MOVED_KEY = "moved"; // phòng vừa đổi sang game khác
+// Ai mất mạng lúc đổi game, quay lại trong khoảng này thì được dẫn sang game mới. Quá hạn thì mã phòng dùng lại như thường.
+const MOVED_TTL_MS = 30 * 60_000;
 // D-44: "đang kết nối" = có tin nhắn trong 90s gần nhất (client ping mỗi 20s).
 const STALE_SOCKET_MS = 90_000;
 
@@ -50,12 +59,17 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
     ctx: DurableObjectState,
     protected readonly adapter: GameAdapter<S, A, V, C>,
     private readonly devTools = false, // bật bằng biến DEV_TOOLS (chỉ bản beta, wrangler.jsonc)
+    private readonly switchTargets: Record<string, DurableObjectNamespace> = {}, // game chủ phòng được đổi sang
   ) {
     this.ctx = ctx;
   }
 
   async fetch(request: Request): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    // Chỉ phòng khác gọi được: Worker chỉ chuyển vào đây đường dẫn /<game>/room/<mã>.
+    if (pathname === "/import") return this.importSeats(await request.json());
     if (request.headers.get("Upgrade") !== "websocket") return new Response("Cần WebSocket", { status: 426 });
+    await this.ctx.storage.put(CODE_KEY, pathname.split("/")[3]);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -196,6 +210,9 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
       case "return_to_lobby":
         await this.handleReturnToLobby(ws);
         break;
+      case "switch_game":
+        await this.handleSwitchGame(ws, msg.game);
+        break;
       case "set_test_roles":
         await this.handleSetTestRoles(ws, msg.roles);
         break;
@@ -219,6 +236,8 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
       this.send(ws, { type: "join_rejected", reason: "Mã trình duyệt không hợp lệ" });
       return;
     }
+    const moved = await this.ctx.storage.get<Moved>(MOVED_KEY);
+    if (moved && Date.now() - moved.at < MOVED_TTL_MS) return this.send(ws, { type: "switch_game", game: moved.game });
     const seats = await this.getSeats();
     const game = await this.getGame();
     const decision = decideJoin(seats, this.connectedIds(), game !== null, name, token, this.adapter.maxPlayers);
@@ -321,6 +340,38 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
     await this.ctx.storage.deleteAlarm();
     for (const sock of this.openSockets()) sock.serializeAttachment({ ...this.attachment(sock), lastViewHash: null });
     await this.broadcastLobby(true);
+  }
+
+  // Đổi game: chuyển ghế sang phòng cùng mã của game kia, dọn phòng này, rồi báo mọi người nối qua.
+  private async handleSwitchGame(ws: WebSocket, game: unknown): Promise<void> {
+    if (!(await this.ownerOnly(ws))) return;
+    const target = typeof game === "string" && Object.hasOwn(this.switchTargets, game) ? this.switchTargets[game] : null;
+    const code = await this.ctx.storage.get<string>(CODE_KEY);
+    if (!target || !code) return this.send(ws, { type: "error", message: "Không đổi sang game này được" });
+    // Giống "về phòng chờ": chỉ người đang kết nối đi theo. Giữ thứ tự ghế nên chủ phòng vẫn là chủ phòng.
+    const connected = this.connectedIds();
+    const seats = (await this.getSeats()).filter((s) => connected.has(s.playerId)).map((s) => ({ ...s, waiting: false }));
+    const response = await target.get(target.idFromName(code)).fetch("https://room/import", { method: "POST", body: JSON.stringify(seats) });
+    if (!response.ok) return this.send(ws, { type: "error", message: await response.text() });
+
+    await this.ctx.storage.put(MOVED_KEY, { game: game as string, at: Date.now() } satisfies Moved);
+    await this.ctx.storage.delete([GAME_KEY, SEATS_KEY]);
+    await this.ctx.storage.deleteAlarm();
+    for (const sock of this.openSockets()) {
+      if (!this.attachment(sock).playerId) continue;
+      this.send(sock, { type: "switch_game", game: game as string });
+      sock.serializeAttachment({ ...this.attachment(sock), playerId: null } satisfies SocketAttachment);
+    }
+  }
+
+  // Đầu nhận của handleSwitchGame: nhóm từ game khác sang, phòng này bắt đầu lại ở phòng chờ.
+  private async importSeats(incoming: Seat[]): Promise<Response> {
+    const reason = rejectImport(await this.getSeats(), this.connectedIds(), incoming, this.adapter.maxPlayers);
+    if (reason) return new Response(reason, { status: 409 });
+    await this.ctx.storage.put(SEATS_KEY, incoming);
+    await this.ctx.storage.delete([GAME_KEY, MOVED_KEY]);
+    await this.ctx.storage.deleteAlarm();
+    return new Response(null, { status: 204 });
   }
 
   // Phòng test: chủ phòng bật/tắt và sửa bảng gán vai (chỉ lúc không có ván đang chơi).

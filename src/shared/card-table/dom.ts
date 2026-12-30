@@ -22,6 +22,27 @@ export function button(text: string, onClick: () => void, className = ""): HTMLB
   return b;
 }
 
+/** Nút phải bấm 2 lần khi `needSure()` đúng, tránh lỡ tay giữa trận. */
+export function sureButton(text: string, action: () => void, needSure = () => true): HTMLButtonElement {
+  const b = button(text, () => {
+    if (b.dataset.sure || !needSure()) return action();
+    b.dataset.sure = "1";
+    b.textContent = "Bấm lần nữa để chắc chắn";
+    setTimeout(() => {
+      delete b.dataset.sure;
+      b.textContent = text;
+    }, 3000);
+  }, "ct-btn--ghost");
+  return b;
+}
+
+export function toast(message: string): void {
+  const note = el("div", "ct-toast", message);
+  note.setAttribute("role", "alert");
+  document.body.appendChild(note);
+  setTimeout(() => note.remove(), 2500);
+}
+
 export const chips = (n: number) => n.toLocaleString("vi-VN");
 
 const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
