@@ -1,0 +1,47 @@
+// Hàm vẽ DOM nhỏ dùng chung cho các bàn bài tây (Poker, Xì dách).
+import type { Card } from "../../games/cau-ca/core/types";
+import { isRed } from "../../games/cau-ca/core/rules";
+
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+// Không dùng .append(): kiểu Cloudflare Workers đè kiểu DOM của nó (giống Ma Sói).
+export function add<T extends HTMLElement>(parent: T, ...children: (Node | null)[]): T {
+  for (const c of children) if (c) parent.appendChild(c);
+  return parent;
+}
+
+export function button(text: string, onClick: () => void, className = ""): HTMLButtonElement {
+  const b = el("button", `ct-btn ${className}`, text);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+export const chips = (n: number) => n.toLocaleString("vi-VN");
+
+const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+const SUITS = { h: "♥", d: "♦", s: "♠", c: "♣" };
+const SUIT_NAMES = { h: "cơ", d: "rô", s: "bích", c: "chuồn" };
+// U+FE0E: ép vẽ chất bài dạng chữ, không thành emoji màu trên điện thoại.
+const suitText = (c: Card) => `${SUITS[c.suit]}\uFE0E`;
+
+/** Lá ngửa, hoặc lá úp nếu `card` là null. */
+export function cardFace(card: Card | null, extra = ""): HTMLElement {
+  const node = el("span", `ct-card ${card ? (isRed(card) ? "ct-card--red" : "") : "ct-card--back"} ${extra}`);
+  node.setAttribute("role", "img");
+  node.setAttribute("aria-label", card ? `${RANKS[card.rank]} ${SUIT_NAMES[card.suit]}` : "Lá úp");
+  if (card) add(node, el("b", "", RANKS[card.rank]), el("span", "", suitText(card)));
+  return node;
+}
+
+/** `count` lá: ngửa những lá đã biết, úp nếu bài bị giấu. */
+export function cardRow(cards: Card[] | null, count: number, extra = ""): HTMLElement {
+  const row = el("div", `ct-cards ${extra}`);
+  for (let i = 0; i < count; i++) row.appendChild(cardFace(cards?.[i] ?? null));
+  return row;
+}

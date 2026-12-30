@@ -1,0 +1,199 @@
+/* CSS chung các bàn bài tây (Poker, Xì dách). Chữ/viền ngoài mặt bàn dùng biến chung nên tự theo chế độ Tối. */
+
+.ct-screen {
+  --ct-accent: #1e7a54;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ct-title,
+.ct-screen p {
+  margin: 0;
+}
+.ct-muted {
+  color: var(--color-text-muted);
+}
+.ct-error {
+  color: var(--color-danger);
+}
+.ct-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ct-top > :last-child {
+  margin-left: auto;
+}
+.ct-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: bold;
+}
+.ct-code {
+  font-size: 1.3rem;
+  letter-spacing: 0.15em;
+}
+.ct-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.ct-rules {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+.ct-rules summary {
+  cursor: pointer;
+}
+.ct-clock {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.ct-clock--urgent {
+  color: var(--color-danger);
+}
+
+.ct-btn {
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: var(--color-bg-panel);
+  color: inherit;
+}
+.ct-btn--primary {
+  border-color: var(--ct-accent);
+  background: var(--ct-accent);
+  color: #fff;
+}
+.ct-btn--ghost {
+  background: transparent;
+}
+.ct-btn[aria-pressed="true"] {
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 0 2px var(--ct-accent);
+}
+.ct-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mặt bàn: luôn nền nỉ xanh chữ sáng, không đổi theo chế độ Tối. */
+.ct-felt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 30%, #2c7a57, #124030);
+  color: #fff;
+  text-align: center;
+}
+.ct-pot {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.ct-status {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--color-bg-alt);
+}
+.ct-status--me {
+  outline: 2px solid var(--ct-accent);
+  font-weight: bold;
+}
+
+.ct-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+}
+.ct-seat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.ct-seat--turn {
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 0 2px var(--ct-accent);
+}
+.ct-seat--dim {
+  opacity: 0.55;
+}
+
+.ct-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+}
+.ct-seat .ct-cards {
+  justify-content: flex-start;
+}
+.ct-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 4.1rem;
+  border: 1px solid #bbb;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #222;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.ct-card--red {
+  color: #c0392b;
+}
+.ct-card--back {
+  border-color: #fff;
+  background: repeating-linear-gradient(45deg, #8f2a20 0 4px, #a83a2e 4px 8px);
+}
+.ct-card--empty {
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  background: transparent;
+}
+.ct-cards--small .ct-card {
+  width: 1.7rem;
+  height: 2.4rem;
+  font-size: 0.8rem;
+}
+
+.ct-win {
+  color: #2e9d62;
+  font-weight: bold;
+}
+.ct-lose {
+  color: var(--color-danger);
+  font-weight: bold;
+}
+.ct-scores {
+  border-collapse: collapse;
+}
+.ct-scores th,
+.ct-scores td {
+  padding: 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--color-card-border);
+  text-align: left;
+}
+
+.ct-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 100;
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  border-radius: 0.4rem;
+  background: #333;
+  color: #fff;
+}

@@ -39,6 +39,7 @@ interface HubGameEntry {
   description: string;
   playersHint: string;
   locked: boolean;
+  group?: "bai-tay"; // có thì nằm trong mục riêng "Bài tây", không thì ở kệ chính
 }
 
 const GAMES: HubGameEntry[] = [
@@ -68,6 +69,7 @@ const GAMES: HubGameEntry[] = [
     description: "Bài Tây: câu lá trên bàn bằng cặp cộng 10, gom bài đỏ, ai nhiều điểm hơn mốc thì thắng.",
     playersHint: "3–4 người",
     locked: false,
+    group: "bai-tay",
   },
   {
     id: "mahjong",
@@ -150,12 +152,21 @@ export function renderHubScreen(
   header.appendChild(metaCol);
   container.appendChild(header);
 
-  const shelf = document.createElement("div");
-  shelf.className = "hub-shelf";
-  for (const game of GAMES) {
-    shelf.appendChild(renderHubCard(game, expandedLockedGame === game.id, handlers));
-  }
-  container.appendChild(shelf);
+  const renderShelf = (games: HubGameEntry[]) => {
+    const shelf = document.createElement("div");
+    shelf.className = "hub-shelf";
+    for (const game of games) {
+      shelf.appendChild(renderHubCard(game, expandedLockedGame === game.id, handlers));
+    }
+    container.appendChild(shelf);
+  };
+  renderShelf(GAMES.filter((g) => !g.group));
+
+  const groupTitle = document.createElement("h2");
+  groupTitle.className = "hub-group-title";
+  groupTitle.textContent = "Bài tây ♠♥♣♦";
+  container.appendChild(groupTitle);
+  renderShelf(GAMES.filter((g) => g.group === "bai-tay"));
 }
 
 // Chỉ mở URL khác ở TAB MỚI, không có logic chuyển đổi runtime nào cả, nên
