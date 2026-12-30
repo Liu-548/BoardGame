@@ -1,0 +1,29 @@
+// Phòng Xì dách = khung phòng chung + adapter (giống Câu cá). Không chứa luật.
+import { BaseRoom } from "../../../shared/room/base-room";
+import type { GameAdapter } from "../../../shared/room/base-room";
+import { reduce } from "../core/reduce";
+import { defaultConfig, sanitizeConfig, setupGame, validateConfig } from "../core/setup";
+import type { Action, Config, GameState } from "../core/types";
+import { MAX_PLAYERS, MIN_PLAYERS } from "../core/types";
+import { viewFor } from "../core/view";
+import type { XiDachView } from "../core/view";
+
+const adapter: GameAdapter<GameState, Action, XiDachView, Config> = {
+  defaultConfig,
+  validateConfig,
+  sanitizeConfig,
+  setup: setupGame,
+  reduce,
+  viewFor,
+  deadline: (state) => state.pending[state.pending.length - 1]?.endsAt ?? null,
+  timeUpAction: (_state, now) => ({ type: "TIME_UP", now }),
+  isOver: (state) => state.over,
+  minPlayers: MIN_PLAYERS,
+  maxPlayers: MAX_PLAYERS,
+};
+
+export class XiDachRoom extends BaseRoom<GameState, Action, XiDachView, Config> {
+  constructor(ctx: DurableObjectState, env: { DEV_TOOLS?: string }) {
+    super(ctx, adapter, env.DEV_TOOLS === "1");
+  }
+}
