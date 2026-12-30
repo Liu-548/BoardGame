@@ -7,7 +7,8 @@
       { "name": "ROOM", "class_name": "Room" },
       { "name": "WEREWOLF_ROOM", "class_name": "WerewolfRoom" },
       { "name": "CAU_CA_ROOM", "class_name": "CauCaRoom" },
-      { "name": "POKER_ROOM", "class_name": "PokerRoom" }
+      { "name": "POKER_ROOM", "class_name": "PokerRoom" },
+      { "name": "XI_DACH_ROOM", "class_name": "XiDachRoom" }
     ]
   },
   "migrations": [
@@ -15,7 +16,8 @@
     { "tag": "v2", "new_sqlite_classes": ["WerewolfRoom"] },
     { "tag": "v3", "new_sqlite_classes": ["CauCaRoom"] },
     // v4–v6 dành cho cờ vua/cờ tướng/cờ vây (đang nằm ở máy chủ dự án, chưa lên GitHub).
-    { "tag": "v7", "new_sqlite_classes": ["PokerRoom"] }
+    { "tag": "v7", "new_sqlite_classes": ["PokerRoom"] },
+    { "tag": "v8", "new_sqlite_classes": ["XiDachRoom"] }
   ],
   // Phục vụ file client đã build (npm run build -> dist/) CHUNG domain với
   // Worker. "run_worker_first": ["/room/*", "/werewolf/*"] nghĩa là đường dẫn /room/... LUÔN
@@ -23,7 +25,7 @@
   // phục vụ thẳng file tĩnh trong dist/, không chạy Worker cho nhanh.
   "assets": {
     "directory": "./dist",
-    "run_worker_first": ["/room/*", "/werewolf/*", "/cau-ca/*", "/poker/room/*"]
+    "run_worker_first": ["/room/*", "/werewolf/*", "/cau-ca/*", "/poker/room/*", "/xi-dach/room/*"]
   },
   // Bản Beta song song — Worker RIÊNG (`bang-boardgame-beta`, ra URL riêng
   // .../bang-boardgame-beta.<tài khoản>.workers.dev), deploy bằng `npm run
@@ -45,7 +47,8 @@
           { "name": "ROOM", "class_name": "Room" },
           { "name": "WEREWOLF_ROOM", "class_name": "WerewolfRoom" },
           { "name": "CAU_CA_ROOM", "class_name": "CauCaRoom" },
-          { "name": "POKER_ROOM", "class_name": "PokerRoom" }
+          { "name": "POKER_ROOM", "class_name": "PokerRoom" },
+          { "name": "XI_DACH_ROOM", "class_name": "XiDachRoom" }
         ]
       }
     }

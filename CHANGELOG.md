@@ -1983,3 +1983,16 @@ Thiết kế duyệt qua 5 vòng phác thảo với chủ dự án ngay trong ph
 - Bổ sung cùng ngày: **nút 👁 trên khay của bạn** (`inspectButton()` dùng chung với ô đối thủ) — panel của chính mình có thêm mục "Bài trên tay" với mô tả chức năng từng lá (chỉ người xem có `hand`, nên panel người khác không lộ gì). Sửa khu giữa bàn trên điện thoại: chú thích "Đã bỏ N lá" làm chồng bài rộng ra khiến bộ bài/chồng bỏ xuống 2 hàng — giờ giới hạn bề rộng chồng, 2 chồng nằm cùng 1 hàng.
 - Tự kiểm 1 ván đầy đủ 4 người bằng Playwright tự chơi (1 điện thoại iPhone 13 + 3 máy tính): phòng chờ → chọn nhân vật → đánh tới khi có người bị loại → kết thúc ván (thắng: Tội phạm), 22 ảnh chụp, không lỗi console.
 
+
+## Nhóm Bài tây ở Sảnh + Poker + Xì dách (2026-12-30)
+
+Luật chốt với chủ dự án trước khi viết `core/`: `docs/poker/01-LUAT.md`, `docs/xi-dach/01-LUAT.md`.
+
+- **Sảnh**: mục riêng "Bài tây" gồm Câu cá, Poker, Xì dách (`group: "bai-tay"` ở `GAMES`).
+- **`src/shared/card-table/`**: khung client chung cho 2 game mới (nhập tên, phòng chờ, nối mạng, F5 vào lại phòng, đồng hồ, bấm 2 lần mới rời/huỷ trận). Câu cá giữ nguyên code cũ.
+- **Poker**: Texas Hold'em 2–8 người, chơi tới người cuối, mù tăng mỗi 5 ván, tất tay + hũ phụ.
+- **Xì dách**: 2–8 người, cái xoay vòng (sau 1/2/3/5 ván) hoặc cố định là chủ phòng, cái xét từng người, xì bàng x3, xì dách/ngũ linh x2, chip được phép âm.
+- 1 trận gồm nhiều ván trong cùng 1 `GameState`, vì `BaseRoom` tạo state mới mỗi lần bấm Bắt đầu nên không giữ chip qua ván được.
+- Người vắng: hết giờ 1 lần thì lượt sau chỉ chờ 8 giây. Cả ván không ai bấm thì trận dừng hẳn (không đặt alarm nữa) để phòng bỏ hoang không chạy mãi.
+- `wrangler.jsonc`: migration dùng tag v7 (Poker), v8 (Xì dách). v4–v6 đã dành cho cờ vua/cờ tướng/cờ vây, nên **phải ghép code 3 game cờ trước khi deploy**.
+- Kiểm: `tsc --noEmit` sạch, 1003 test pass (có bot chơi 300 trận Poker, 500 trận Xì dách, tổng chip luôn khớp). Bộ chấm bài Poker khớp tần suất chuẩn trên cả 2.598.960 tay 5 lá. Tự chơi bằng Playwright + `wrangler dev` ở cỡ điện thoại và máy tính (Poker 3 và 8 người, Xì dách 3 người đủ 10 ván), không lỗi console. Chưa thử trên điện thoại thật.

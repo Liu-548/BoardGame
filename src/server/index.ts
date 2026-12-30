@@ -10,6 +10,7 @@
 import { WerewolfRoom } from "../games/werewolf/server/room";
 import { CauCaRoom } from "../games/cau-ca/server/room";
 import { PokerRoom } from "../games/poker/server/room";
+import { XiDachRoom } from "../games/xi-dach/server/room";
 import { Room } from "../games/bang/server/room";
 
 export interface Env {
@@ -17,6 +18,7 @@ export interface Env {
   WEREWOLF_ROOM: DurableObjectNamespace;
   CAU_CA_ROOM: DurableObjectNamespace;
   POKER_ROOM: DurableObjectNamespace;
+  XI_DACH_ROOM: DurableObjectNamespace;
 }
 
 export default {
@@ -29,6 +31,8 @@ export default {
     if (cauCa) return env.CAU_CA_ROOM.get(env.CAU_CA_ROOM.idFromName(cauCa[1])).fetch(request);
     const poker = url.pathname.match(/^\/poker\/room\/([^/]+)\/?$/);
     if (poker) return env.POKER_ROOM.get(env.POKER_ROOM.idFromName(poker[1])).fetch(request);
+    const xiDach = url.pathname.match(/^\/xi-dach\/room\/([^/]+)\/?$/);
+    if (xiDach) return env.XI_DACH_ROOM.get(env.XI_DACH_ROOM.idFromName(xiDach[1])).fetch(request);
 
     const match = url.pathname.match(/^\/room\/([^/]+)\/?$/);
 
@@ -43,4 +47,4 @@ export default {
   },
 };
 
-export { Room, WerewolfRoom, CauCaRoom, PokerRoom };
+export { Room, WerewolfRoom, CauCaRoom, PokerRoom, XiDachRoom };

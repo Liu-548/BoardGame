@@ -9,6 +9,7 @@ import { mountWerewolf, resumeWerewolf } from "./games/werewolf/client/main";
 import { mountCauCa, resumeCauCa } from "./games/cau-ca/client/main";
 import { mountTableGame, resumeTableGame } from "./shared/card-table/client";
 import { pokerGame } from "./games/poker/client/main";
+import { xiDachGame } from "./games/xi-dach/client/main";
 
 const root = document.getElementById("game-root") as HTMLDivElement;
 
@@ -36,6 +37,9 @@ function onSelectGame(id: HubGameId): void {
   } else if (id === "poker") {
     document.body.classList.remove("landing-bg");
     mountTableGame(pokerGame, root, showHub);
+  } else if (id === "xi-dach") {
+    document.body.classList.remove("landing-bg");
+    mountTableGame(xiDachGame, root, showHub);
   }
 }
 
@@ -48,7 +52,8 @@ function onToggleLockedNote(id: HubGameId): void {
 if (
   !resumeWerewolf(root, showHub) &&
   !resumeCauCa(root, showHub) &&
-  !resumeTableGame(pokerGame, root, showHub)
+  !resumeTableGame(pokerGame, root, showHub) &&
+  !resumeTableGame(xiDachGame, root, showHub)
 ) {
   showHub();
 }
