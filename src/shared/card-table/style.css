@@ -22,6 +22,13 @@
   gap: 0.5rem;
   align-items: center;
 }
+.ct-top {
+  flex-wrap: nowrap;
+}
+.ct-top > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .ct-top > :last-child {
   margin-left: auto;
 }
@@ -48,6 +55,7 @@
 }
 .ct-clock {
   font-weight: bold;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .ct-clock--urgent {
@@ -88,6 +96,15 @@
   background: radial-gradient(circle at 50% 30%, #2c7a57, #124030);
   color: #fff;
   text-align: center;
+}
+/* 5 lá chung luôn nằm 1 hàng: máy nhỏ hoặc chữ to thì lá tự co lại, không rớt dòng. */
+.ct-felt .ct-cards {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+.ct-felt .ct-card {
+  flex: 0 1 2.9rem;
+  min-width: 0;
 }
 .ct-pot {
   font-size: 1.2rem;
@@ -176,7 +193,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 0.6rem 0;
+  margin: 0 -0.25rem; /* phủ cả viền sáng của ô người chơi cuộn bên dưới */
+  padding: 0.6rem 0.25rem;
   border-top: 1px solid var(--color-card-border);
   background: var(--color-bg);
 }
@@ -185,9 +203,19 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+.ct-actions .ct-btn {
+  padding-inline: 0.8rem;
+}
+.ct-actions__presets {
+  flex-wrap: nowrap;
+}
 .ct-slider {
-  flex: 1 1 9rem;
+  flex: 1 1 0;
+  min-width: 0;
   accent-color: var(--ct-accent);
+}
+html[data-theme="dark"] .ct-slider {
+  color-scheme: dark; /* Safari: rãnh trượt mặc định màu đen, chìm vào nền tối */
 }
 
 .ct-win {
@@ -218,4 +246,44 @@
   border-radius: 0.4rem;
   background: #333;
   color: #fff;
+}
+
+/* Màn cảm ứng: nút và ô nhập đủ cao cho ngón tay. Chữ ô nhập dưới 16px thì iPhone tự phóng to trang. */
+@media (pointer: coarse) {
+  .ct-btn,
+  .ct-slider,
+  .ct-screen input[type="text"] {
+    min-height: 2.75rem;
+  }
+  .ct-screen input[type="text"] {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* Điện thoại xoay ngang: màn rất thấp nên dàn mặt bàn và khung nút theo chiều ngang. */
+@media (orientation: landscape) and (max-height: 480px) {
+  body:has(.ct-screen) {
+    margin-block: 0.5rem;
+  }
+  .ct-screen {
+    gap: 0.5rem;
+  }
+  .ct-status {
+    padding-block: 0.25rem;
+  }
+  .ct-felt {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.3rem 1rem;
+    padding: 0.5rem;
+  }
+  .ct-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.4rem;
+  }
+  .ct-actions__bet {
+    flex: 1;
+  }
 }

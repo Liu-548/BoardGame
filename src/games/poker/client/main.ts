@@ -85,7 +85,7 @@ function betControls(v: PokerView, ctx: TableContext): HTMLElement | null {
   slider.addEventListener("input", () => show(Number(slider.value)));
   show(raiseDraft.to);
   const presets = add(
-    el("div", "ct-row"),
+    el("div", "ct-row ct-actions__presets"),
     slider,
     button("Bằng hũ", () => show(v.pot + 2 * m.toCall + (v.players.find((p) => p.id === v.youId)?.bet ?? 0))),
     button("Hết chip", () => show(m.maxRaiseTo)),
