@@ -121,6 +121,24 @@
   background-image: linear-gradient(135deg, transparent 46%, var(--color-border) 46% 54%, transparent 54%);
 }
 
+/* 3 game cờ: ô bàn cờ vua, gỗ + chữ đỏ cờ tướng, lưới bàn cờ vây. */
+.hub-card__poster--co-vua {
+  color: #222;
+  background-color: #f0d9b5;
+  background-image: conic-gradient(#b58863 25%, transparent 0 50%, #b58863 0 75%, transparent 0);
+  background-size: 2.4rem 2.4rem;
+}
+.hub-card__poster--co-tuong {
+  color: #c0392b;
+  background: #e8c88f;
+}
+.hub-card__poster--co-vay {
+  color: #111;
+  background-color: #dcb35c;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.45) 1px, transparent 1px);
+  background-size: 1.6rem 1.6rem;
+}
+
 /* Bang! — poster duy nhất "chơi được" nên dùng đúng màu đỏ chrome, kèm
    gradient + hoạ tiết vân chéo + ngôi sao mờ (SVG) cho cảm giác áp phích
    miền Tây, giống hệt bản xem trước đã duyệt. */
@@ -244,5 +262,17 @@
 
   .hub-header__meta {
     text-align: left;
+  }
+
+  /* Trên điện thoại cột này xuống dòng dưới tiêu đề: canh trái cho thẳng hàng
+     với chữ phía trên (trước đây nút Bản Beta bị lệch vào giữa). */
+  .hub-header__meta-col {
+    align-items: flex-start;
+  }
+
+  /* Poster 4:3 trên màn hẹp cao ~230px/thẻ — 5 thẻ dài hơn 2000px, phải cuộn
+     rất lâu mới thấy hết. Thấp lại còn ~1/2 bề ngang. */
+  .hub-card__poster {
+    aspect-ratio: 2 / 1;
   }
 }

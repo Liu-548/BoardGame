@@ -858,6 +858,18 @@ export class Room {
     return players;
   }
 
+  // Danh sách phòng chờ xếp theo THỨ TỰ VÀO PHÒNG (chủ phòng đứng đầu) — thứ tự
+  // của ctx.getWebSockets() không cố định (thực tế ra ngược: người vào sau cùng
+  // đứng đầu, chủ phòng xuống cuối), nhìn rất lạ.
+  private async inJoinOrder<T extends { id: string }>(players: T[]): Promise<T[]> {
+    const joinOrder = (await this.ctx.storage.get<string[]>(JOIN_ORDER_KEY)) ?? [];
+    const rank = (id: string) => {
+      const index = joinOrder.indexOf(id);
+      return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+    };
+    return [...players].sort((a, b) => rank(a.id) - rank(b.id));
+  }
+
   // Ghi lại "vừa thấy socket này còn sống" — gọi mỗi khi nhận BẤT KỲ tin nhắn
   // nào từ nó (xem webSocketMessage()), không riêng "ping". Không làm gì nếu
   // socket này chưa từng "join" (chưa có attachment).
@@ -868,7 +880,11 @@ export class Room {
   }
 
   private async broadcastLobby(): Promise<void> {
-    const message: ServerMessage = { type: "lobby", players: this.joinedPlayers(), ownerId: await this.getOwnerId() };
+    const message: ServerMessage = {
+      type: "lobby",
+      players: await this.inJoinOrder(this.joinedPlayers()),
+      ownerId: await this.getOwnerId(),
+    };
     const payload = JSON.stringify(message);
     for (const socket of this.ctx.getWebSockets()) {
       socket.send(payload);
@@ -1065,7 +1081,7 @@ export class Room {
       }
     }
 
-    const message: ServerMessage = { type: "lobby", players: remaining, ownerId: await this.getOwnerId() };
+    const message: ServerMessage = { type: "lobby", players: await this.inJoinOrder(remaining), ownerId: await this.getOwnerId() };
     const payload = JSON.stringify(message);
     for (const socket of this.ctx.getWebSockets()) {
       socket.send(payload);

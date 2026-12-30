@@ -71,7 +71,8 @@ function loadFonts(): void {
   document.head.appendChild(link);
 }
 
-export function mountWerewolf(root: HTMLElement, onExit: () => void, resume?: { name: string; code: string }): void {
+// `inviteCode`: mở từ link mời (?vao=werewolf&phong=MÃ) — form có sẵn mã phòng.
+export function mountWerewolf(root: HTMLElement, onExit: () => void, resume?: { name: string; code: string }, inviteCode?: string): void {
   loadFonts();
   document.body.classList.add("ww-active");
   applyEffectsPref();
@@ -87,7 +88,7 @@ export function mountWerewolf(root: HTMLElement, onExit: () => void, resume?: { 
   let localTestRoles: Record<string, string> | null = null; // bảng gán vai đang chờ server xác nhận (phòng test)
   // Đã bấm "Về phòng chờ" sau khi hết ván → bỏ qua view của ván cũ (vd lúc nối lại) cho tới ván mới.
   let dismissedEnded = false;
-  let draft = { name: readName(), code: "" };
+  let draft = { name: readName(), code: inviteCode ?? "" };
 
   const stopClock = () => {
     if (clockTimer) clearInterval(clockTimer);
@@ -118,8 +119,11 @@ export function mountWerewolf(root: HTMLElement, onExit: () => void, resume?: { 
 
   function join(name: string, code: string): void {
     const cleanCode = code.trim().toUpperCase();
-    if (!cleanCode) return showForm("Hãy nhập hoặc tạo mã phòng");
+    // Ghi nhận chữ đã gõ TRƯỚC khi báo lỗi — trước đây báo "thiếu mã" xong vẽ lại
+    // form bằng draft cũ nên tên vừa gõ biến mất, phải gõ lại.
     draft = { name, code: cleanCode };
+    if (!name.trim()) return showForm("Hãy nhập tên của bạn");
+    if (!cleanCode) return showForm("Hãy nhập hoặc tạo mã phòng");
     saveSession(name, cleanCode);
     try {
       localStorage.setItem(NAME_KEY, name.trim());

@@ -1,0 +1,21 @@
+/* Bàn cờ vây (G-60..G-65): 1 SVG co giãn theo bề ngang. */
+.cg-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.3rem;
+  user-select: none;
+}
+.cg-coord {
+  font-size: 0.32px;
+  font-family: sans-serif;
+  text-anchor: middle;
+  fill: #3b2a10;
+}
+.cg-hit {
+  cursor: pointer;
+}
+.cg-hint {
+  margin: 0.3rem 0 0;
+  text-align: center;
+}

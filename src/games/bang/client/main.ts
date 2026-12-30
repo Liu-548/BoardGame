@@ -29,6 +29,7 @@ import { RoomConnection } from "./net";
 import type { DeadlineInfo, ServerMessage } from "../protocol";
 import "./style.css";
 import { betaLinkInfo } from "../../../shared/beta-link";
+import { copyText, inviteUrl } from "../../../shared/invite";
 import {
   applyStoredSettings,
   cardActsAsBang,
@@ -99,7 +100,38 @@ let exitToHub: () => void = () => {};
 // giữ lại từ khoá cũ từ lần xem trước.
 let cardReferenceSearchQuery = "";
 // ----- Chế độ chơi qua mạng (việc 3.9) -----
-let networkName = "";
+// Tên lần trước (localStorage) điền sẵn vào ô tên — giống Ma Sói/Câu cá.
+const NAME_STORAGE_KEY = "bang_name";
+// Phòng đang chơi trong TAB này (sessionStorage: sống qua F5, mất khi đóng tab) —
+// F5 giữa ván sẽ tự vào lại đúng phòng thay vì văng ra Sảnh (xem resumeBang()).
+const SESSION_STORAGE_KEY = "bang_session";
+
+function readStoredName(): string {
+  try {
+    return localStorage.getItem(NAME_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function saveSession(name: string, code: string): void {
+  try {
+    localStorage.setItem(NAME_STORAGE_KEY, name);
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ name, code }));
+  } catch {
+    // không lưu được thì F5 sẽ về Sảnh như trước — không phải lỗi cần báo
+  }
+}
+
+function clearSession(): void {
+  try {
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // bỏ qua
+  }
+}
+
+let networkName = readStoredName();
 let networkCode = "";
 let networkError: string | null = null;
 let netConnection: RoomConnection | null = null;
@@ -399,6 +431,7 @@ function renderScreen(): void {
             onOpenRoomCodeDialog: onNetworkOpenRoomCodeDialog,
             onCloseRoomCodeDialog: onNetworkCloseRoomCodeDialog,
             onCopyRoomCode: onNetworkCopyRoomCode,
+            onCopyInviteLink: onNetworkCopyInviteLink,
             onLeaveGame: onLeaveNetworkGame,
             onRequestNewGame: onNetworkRequestNewGame,
             onConfirmNewGame: onNetworkConfirmNewGame,
@@ -416,10 +449,35 @@ function renderScreen(): void {
 // ----- Màn hình chọn cách chơi -----
 
 // Sảnh (src/main.ts) gọi khi bấm thẻ Bang! — vẽ màn "Chọn cách chơi" vào #game-root.
-export function mountBang(onExit: () => void): void {
+// `inviteCode`: mở từ link mời (?vao=bang&phong=MÃ) — vào thẳng form, ô mã điền sẵn.
+export function mountBang(onExit: () => void, inviteCode?: string): void {
   exitToHub = onExit;
-  screen = "home";
+  if (inviteCode) {
+    networkCode = inviteCode;
+    networkError = null;
+    screen = "network-form";
+  } else {
+    screen = "home";
+  }
   render();
+}
+
+// Gọi lúc mở trang: tab này đang ở trong 1 phòng Bang! (vừa F5) thì vào lại đúng
+// phòng đó, trả true. Cùng tên + mã → getOrCreatePlayerId() trả lại đúng playerId
+// cũ, server nhận ra người cũ, ván đang chơi vẫn giữ nguyên.
+export function resumeBang(onExit: () => void): boolean {
+  let saved: { name?: unknown; code?: unknown } | null = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) ?? "null");
+  } catch {
+    saved = null;
+  }
+  if (!saved || typeof saved.name !== "string" || typeof saved.code !== "string") return false;
+  exitToHub = onExit;
+  networkName = saved.name;
+  networkCode = saved.code;
+  onJoinRoom();
+  return screen === "network-lobby";
 }
 
 function onBackToHub(): void {
@@ -577,6 +635,7 @@ function onJoinRoom(): void {
 
   networkError = null;
   networkCode = trimmedCode;
+  saveSession(trimmedName, trimmedCode);
   myPlayerId = getOrCreatePlayerId(trimmedCode, trimmedName);
   lobbyPlayers = [];
   lobbyOwnerId = null;
@@ -1325,22 +1384,24 @@ function onNetworkCloseRoomCodeDialog(): void {
 // tắc đó chỉ áp dụng trong core/). 1 số trình duyệt/thiết bị chặn Clipboard
 // API (vd không phải HTTPS) — báo lỗi rõ ràng thay vì im lặng thất bại.
 function onNetworkCopyRoomCode(): void {
-  navigator.clipboard.writeText(networkCode).then(
-    () => {
-      networkRoomCodeCopyStatus = "Đã chép!";
-      render();
-    },
-    () => {
-      networkRoomCodeCopyStatus = "Không chép được — tự bôi đen và chép mã ở trên.";
-      render();
-    }
-  );
+  void copyText(networkCode).then((ok) => {
+    networkRoomCodeCopyStatus = ok ? "Đã chép!" : "Không chép được — tự bôi đen và chép mã ở trên.";
+    render();
+  });
+}
+
+function onNetworkCopyInviteLink(): void {
+  void copyText(inviteUrl("bang", networkCode)).then((ok) => {
+    networkRoomCodeCopyStatus = ok ? "Đã chép link mời — gửi cho bạn bè, bấm vào là tới đúng phòng." : "Không chép được link.";
+    render();
+  });
 }
 
 // "Rời phòng" bên trong dialog Cài đặt — đóng WebSocket CHỦ ĐỘNG (net.ts's
 // RoomConnection.close() đặt closedByUser=true, tắt hẳn cơ chế tự nối lại,
 // khác mất mạng ngoài ý muốn), quay lại màn hình chính.
 function onLeaveNetworkGame(): void {
+  clearSession();
   netConnection?.close();
   netConnection = null;
   networkView = null;

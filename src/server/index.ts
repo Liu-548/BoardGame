@@ -9,12 +9,18 @@
 
 import { WerewolfRoom } from "../games/werewolf/server/room";
 import { CauCaRoom } from "../games/cau-ca/server/room";
+import { CoVuaRoom } from "../games/co-vua/server/room";
+import { CoTuongRoom } from "../games/co-tuong/server/room";
+import { CoVayRoom } from "../games/co-vay/server/room";
 import { Room } from "../games/bang/server/room";
 
 export interface Env {
   ROOM: DurableObjectNamespace;
   WEREWOLF_ROOM: DurableObjectNamespace;
   CAU_CA_ROOM: DurableObjectNamespace;
+  CO_VUA_ROOM: DurableObjectNamespace;
+  CO_TUONG_ROOM: DurableObjectNamespace;
+  CO_VAY_ROOM: DurableObjectNamespace;
 }
 
 export default {
@@ -25,6 +31,12 @@ export default {
     if (werewolf) return env.WEREWOLF_ROOM.get(env.WEREWOLF_ROOM.idFromName(werewolf[1])).fetch(request);
     const cauCa = url.pathname.match(/^\/cau-ca\/room\/([^/]+)\/?$/);
     if (cauCa) return env.CAU_CA_ROOM.get(env.CAU_CA_ROOM.idFromName(cauCa[1])).fetch(request);
+    // 3 game cờ 2 người (docs/co-chung/02-THIET-KE.md mục 7).
+    const board = url.pathname.match(/^\/(co-vua|co-tuong|co-vay)\/room\/([^/]+)\/?$/);
+    if (board) {
+      const ns = { "co-vua": env.CO_VUA_ROOM, "co-tuong": env.CO_TUONG_ROOM, "co-vay": env.CO_VAY_ROOM }[board[1]]!;
+      return ns.get(ns.idFromName(board[2])).fetch(request);
+    }
 
     const match = url.pathname.match(/^\/room\/([^/]+)\/?$/);
 
@@ -39,4 +51,4 @@ export default {
   },
 };
 
-export { Room, WerewolfRoom, CauCaRoom };
+export { Room, WerewolfRoom, CauCaRoom, CoVuaRoom, CoTuongRoom, CoVayRoom };

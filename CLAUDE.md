@@ -42,6 +42,8 @@ src/
     index.ts       ← Worker entry CHUNG mọi game: định tuyến /room/<mã> → Bang!,
                       /werewolf/room/<mã> → Ma Sói (dời khỏi bang/server/ 2026-11-06)
   shared/room/     ← khung phòng chung (BaseRoom, net, protocol...) — Ma Sói dùng
+  shared/duel/     ← trận đấu 2 người dùng chung 3 game cờ (đồng hồ, hoà, đi lại, khung client).
+                      types/reduce/adapter THUẦN — core/ của game cờ được import; room.ts + client/ thì không
   shared/style.css ← CSS chung mọi màn (biến màu, Tối, cỡ chữ, button/input, dialog)
   shared/beta-link.ts, shared/css.d.ts ← link Beta (Sảnh + Bang!), kiểu cho import CSS
   games/
@@ -79,6 +81,8 @@ src/
       tools/sprites/ ← script sinh ảnh lá bài (generate-sprites.py) + README ảnh.
                         KHÔNG để trong public/ (mọi thứ trong public/ bị đưa lên web)
     werewolf/        ← Ma Sói: core/ server/ client/ assets/ (cùng quy tắc như bang/)
+    co-vua/ co-tuong/ co-vay/ ← 3 game cờ 2 người: core/ (chỉ luật cờ) server/ (1 dòng) client/ (chỉ vẽ bàn).
+                      Phần trận đấu chung ở src/shared/duel/ — xem docs/co-chung/02-THIET-KE.md
     mahjong/         ← MỚI, CHỈ LÀ PLACEHOLDER — chưa có code thật, xem README.md
     coup/            ← MỚI, CHỈ LÀ PLACEHOLDER — chưa có code thật, xem README.md
 test/
@@ -91,6 +95,7 @@ test/
     a-fistful-of-cards/  ← test mở rộng A Fistful of Cards
     custom-characters/   ← test nhân vật *ex (bộ mở rộng "custom_characters")
   werewolf/              ← test Ma Sói
+  duel/ co-vua/ co-tuong/ co-vay/ ← test 3 game cờ; co-chung/ = bot đánh qua server thật + kiểm trình duyệt
 index.html       ← trang gốc, Vite mặc định tìm ở đây (không phải public/,
                    xem ghi chú việc 2.1 bên dưới)
 public/          ← tài sản tĩnh copy y nguyên lên web
@@ -264,6 +269,8 @@ Còn lại Jeff The Clown trong `docs/bang/rules/House_Rule.txt` mục I (nên l
 **Đưa link Bản Beta ra Sảnh + deploy lên cả 2 bản (2026-09-09, cùng ngày)** — chủ dự án báo câu chữ Home ở mục 4 phía trên "vẫn chưa sửa": rà lại thì hoá ra ĐÃ sửa đúng (đối chiếu bundle thật của beta xác nhận có câu mới) — chủ dự án đang xem **bản chính**, đợt trước chỉ deploy lên beta theo đúng quy ước mặc định. Đã deploy tiếp lên bản chính (`npm run deploy`), đối chiếu bundle hash khớp cả 2 bản. Nhân tiện chủ dự án yêu cầu thêm: nút "Bản Beta (thử nghiệm)"/"Về bản chính" (`docs/roadmap/LO-TRINH.md`, trước đây CHỈ có ở màn "Chọn cách chơi" riêng của Bang!) cần lộ diện NGAY Ở SẢNH (màn đầu tiên) cho dễ tìm, không phải bấm vào Bang! trước mới thấy. `renderHubScreen()` (`src/hub/ui.ts`) thêm tham số `betaLink: HubBetaLinkInfo` (interface RIÊNG, không import `BetaLinkInfo` từ `src/games/bang/` — giữ đúng nguyên tắc file này không đụng code của Bang!, main.ts vẫn tính label/href y hệt cũ qua `betaLinkInfo()` rồi truyền thẳng vào vì cùng hình dạng), hiện góc trên bên phải header, cùng cột với dòng "Bang! chơi được ngay" (`.hub-header__meta-col` mới, `public/style.css`). Đã tự kiểm bằng trình duyệt thật (`wrangler dev`, phải tự `vite build` lại trước — nhắc lại cho nhớ: `wrangler dev` chỉ phục vụ `dist/` đã build sẵn, KHÔNG tự build lại như `vite dev`): nút hiện đúng vị trí, `href` trỏ đúng sang bản beta, `target="_blank"`. `tsc --noEmit` + `vitest run` (775 test) đều pass. Đã commit + push + deploy lên CẢ 2 bản, đối chiếu bundle hash khớp nhau.
 
 **Bố cục bàn chơi mới + bỏ hotseat (2026-11-08)** — Bang! giờ CHỈ còn chơi qua mạng (hotseat đã xoá theo yêu cầu chủ dự án). Đối thủ là ô gọn quanh bàn (lưới `.round-table`, `TABLE_SLOTS`), trang bị hiện bằng nhóm biểu tượng, nút 👁 mở panel chi tiết, khoảng cách 2 chiều lấy từ `PlayerView.distances` (server tính). Mọi ghi chú cũ bên dưới nhắc tới hotseat/`renderApp()`/nút "Đầy đủ/Gọn" là lịch sử. Xem CHANGELOG mục cùng tên.
+
+**Cờ vua · Cờ tướng · Cờ vây (2026-12-08, đặc tả ở `docs/co-vua|co-tuong|co-vay/` + `docs/co-chung/`):** C1–C3, V1–V5, T1–T5, G1–G6 **XONG, CHƯA COMMIT/MERGE** (đang nằm chưa commit trên cây làm việc — cần tách sang `feature/co-chung` + `feature/co-*` theo quy trình nhánh). 998 test pass, perft khớp, bot đánh hết ván qua `wrangler dev`, kiểm trình duyệt máy tính + điện thoại — xem `docs/co-chung/03-XAY-DUNG.md` mục "Kết quả". Còn lại V6/T6/G7: chủ dự án tự chơi thử rồi đồng ý merge.
 
 **Ma Sói (game thứ 2, đặc tả ở `docs/werewolf/`, làm theo `03-XAY-DUNG.md`, mỗi lần 1 việc):** **W1-W10 XONG (2026-11-05, đã merge vào `main`, chưa deploy)** — core + khung phòng chung `src/shared/room/` + `WerewolfRoom` + client + thẻ ở Sảnh; M-01..M-10 đã kiểm (xem CHANGELOG). Thêm **Thư viện vai** (2026-11-05, `ROLE_INFO` ở `client/turn.ts`, xem CHANGELOG). Thêm **8 vai mới + Trưởng làng** (2026-11-05, luật 01-LUAT mục 12, test `roles.test.ts`). Để sau: bể role, hoà phiếu bầu lại (01-LUAT mục 10).
 

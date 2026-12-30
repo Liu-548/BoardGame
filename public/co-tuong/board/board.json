@@ -1,0 +1,8 @@
+{
+  "viewBox": [509, 562],
+  "origin": [42.5, 42.5],
+  "cell": 53,
+  "files": 9,
+  "ranks": 10,
+  "note": "Giao điểm (cột c = 0..8 từ trái, hàng r = 0..9 từ trên) nằm ở x = 42.5 + 53*c, y = 42.5 + 53*r (đơn vị viewBox). Hàng 0 là phía Đen."
+}

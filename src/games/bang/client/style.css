@@ -1323,7 +1323,13 @@ button.card-box {
   background: var(--color-danger-bg);
 }
 
-.btn-copy[data-copied="true"] {
+.room-code-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-copy[data-copied] {
   background: var(--color-danger);
   color: #fff;
 }

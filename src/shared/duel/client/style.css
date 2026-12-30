@@ -1,0 +1,208 @@
+/* CSS chung 3 game cờ (khung form / phòng chờ / bàn). Màu chrome dùng biến chung (src/shared/style.css) nên tự theo chế độ Tối. */
+
+.duel-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+.duel-title {
+  margin: 0;
+}
+.duel-muted {
+  color: var(--color-text-muted);
+}
+.duel-error {
+  color: var(--color-danger);
+  margin: 0;
+}
+.duel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.duel-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: bold;
+}
+.duel-label select {
+  align-self: flex-start;
+  min-width: 12rem;
+  font-weight: normal;
+}
+.duel-code {
+  font-size: 1.3rem;
+  letter-spacing: 0.15em;
+}
+.duel-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.duel-btn {
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: var(--color-bg-panel);
+  color: inherit;
+}
+.duel-btn--primary {
+  background: #1f6f8b;
+  border-color: #1f6f8b;
+  color: #fff;
+}
+.duel-btn--ghost {
+  background: transparent;
+}
+.duel-btn--small {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+  margin-left: auto;
+}
+.duel-btn--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.duel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.duel-status {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--color-bg-alt);
+}
+.duel-status--me {
+  outline: 2px solid #1f6f8b;
+  font-weight: bold;
+}
+.duel-status--end {
+  font-weight: bold;
+  font-size: 1.05rem;
+}
+.duel-notice {
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.4rem;
+  background: #fff3cd;
+  color: #5c4400;
+}
+
+/* Thanh người chơi: tên + màu quân + đồng hồ. */
+.duel-player {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--color-border);
+}
+.duel-player--turn {
+  border-color: #1f6f8b;
+  box-shadow: 0 0 0 1px #1f6f8b inset;
+}
+.duel-player__name {
+  font-weight: bold;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.duel-swatch {
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 1px solid #555;
+}
+.duel-swatch--w {
+  background: #fff;
+}
+.duel-swatch--b,
+.duel-swatch--black {
+  background: #111;
+}
+.duel-swatch--red {
+  background: #d22;
+}
+.duel-clock {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.15rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--color-bg-alt);
+}
+.duel-clock--running {
+  background: #1f6f8b;
+  color: #fff;
+}
+.duel-clock--low {
+  color: var(--color-danger);
+}
+.duel-clock--running.duel-clock--low {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+/* Bàn cờ: vuông, chiếm hết bề ngang, không cao quá màn hình (K-81). */
+.duel-board-host {
+  width: min(100%, 68vh);
+  margin: 0 auto;
+  touch-action: manipulation;
+}
+
+.duel-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--color-bg-alt);
+  outline: 2px dashed #1f6f8b;
+}
+.duel-log ol {
+  max-height: 9rem;
+  overflow-y: auto;
+  margin: 0.3rem 0 0;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.duel-rules ul {
+  margin: 0.3rem 0 0;
+}
+.duel-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: #333;
+  color: #fff;
+  max-width: 90vw;
+}
+
+/* Màn ngang đủ rộng: bàn bên trái, cột phải là thanh người chơi + nút + biên bản. */
+@media (orientation: landscape) and (min-width: 52rem) {
+  .duel-game {
+    max-width: 72rem;
+    display: grid;
+    grid-template-columns: min(68vh, 55vw) minmax(16rem, 1fr);
+    column-gap: 1rem;
+    align-content: start;
+  }
+  .duel-game > * {
+    grid-column: 2;
+  }
+  .duel-game > .duel-board-host {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    width: 100%;
+  }
+}

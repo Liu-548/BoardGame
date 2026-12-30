@@ -59,6 +59,10 @@
   padding: 0.3rem 0.7rem;
   margin-left: auto;
 }
+.cc-btn--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
 .cc-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -128,7 +132,8 @@
   opacity: 1; /* bài không bấm được vẫn phải đọc rõ */
 }
 .cc-card--can {
-  border-color: #1f6f8b;
+  /* lá câu được: viền xanh dày cho thấy rõ trên nền lá trắng (1px gần như không nhìn ra) */
+  border: 2px solid #1f6f8b;
 }
 .cc-card--sel {
   transform: translateY(-0.4rem);
@@ -154,6 +159,30 @@
 .cc-lose {
   color: var(--color-danger);
   font-weight: bold;
+}
+
+.cc-winner {
+  margin: 0;
+  font-weight: bold;
+}
+.cc-codebox {
+  gap: 0.5rem 0.75rem;
+}
+.cc-rules {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.4rem;
+  background: var(--color-bg-alt);
+}
+.cc-rules summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.cc-rules ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.45;
 }
 
 .cc-toast {

@@ -11,6 +11,8 @@ import type { EventId } from "../core/events";
 import type { ExpansionId, GameEvent, GameState, HouseRuleId, Rank, Role, Suit, Winner } from "../core/types";
 import type { CharacterChoiceView, PendingActionView, PlayerHandView, PlayerView } from "../core/view";
 import type { DeadlineInfo } from "../protocol";
+import { inviteUrl, makeCopyButton } from "../../../shared/invite";
+import { EXPANSION_CHARACTER_IDS } from "../core/characters";
 
 // Tầm bắn súng lấy THẲNG từ WEAPON_RANGES (core/cards.ts, cũng là nguồn
 // core/distance.ts dùng để tính luật thật) — không tự chép số ra đây, tránh
@@ -834,57 +836,6 @@ const EXPANSION_LABELS: Record<ExpansionId, string> = {
   high_noon: "High Noon (mở rộng)",
   a_fistful_of_cards: "A Fistful of Cards (mở rộng)",
 };
-const EXPANSION_DESCRIPTIONS: Record<ExpansionId, string> = {
-  dodge_city:
-    "Thêm ĐỦ 40/40 lá Dodge City vào bộ (súng/Barrel/Dynamite thêm bản sao thứ 2, Bang!/Beer/Missed!/Cat Balou/" +
-    "General Store/Indians!/Panic! thêm số lượng, cộng 16 lá hoàn toàn mới: Binocular, Hideout, Brawl, Dodge, Punch, " +
-    "Rag Time, Springfield, Tequila, Whisky, Bible, Sombrero, Ten Gallon Hat, Iron Plate x2, Canteen, Pony Express, " +
-    "Derringer, Conestoga, Can Can, Buffalo Rifle, Knife, Pepperbox, Howitzer) VÀ 15 nhân vật Dodge City vào bộ nhân " +
-    "vật (chỉ phát khi bật cơ chế chọn nhân vật). " +
-    "Luật đã cài đủ core, NHƯNG giao diện CHƯA có nút bấm cho lá vàng 'trì hoãn' (kích hoạt lá đã bày sẵn/đỡ Missed! " +
-    "bằng trang bị) hay lá nâu cần bỏ kèm 1 lá phụ (Brawl/Rag Time/Springfield/Tequila/Whisky) — chỉ nên bật để thử " +
-    "qua mã nguồn/test, CHƯA nên bật khi chơi thật với bạn bè.",
-  // Nhân vật TỰ CHẾ (không thuộc bản gốc/Dodge City, xem docs/bang/rules/House_Rule.txt) —
-  // KHÔNG thêm lá bài nào, chỉ thêm nhân vật vào bộ bốc "phát 2 lá chọn giữ
-  // 1". Tên hiển thị trong ván luôn có đuôi "*ex".
-  custom_characters:
-    "Thêm 3 nhân vật tự chế Elena Noir/Marcel Marcelo/Mary Rose *ex vào bộ bốc nhân vật (chỉ phát khi bật cơ chế chọn nhân vật) — không thêm lá bài nào.",
-  // 11/13 lá High Noon + 11/14 lá A Fistful of Cards đã hoạt động được
-  // (2026-08-08) — CÒN THIẾU Ghost Town/Dead Man/Law of the West/Peyote,
-  // core CHƯA cài nên bị loại tạm khỏi bộ bốc (xem EXPANSION_EVENT_IDS ở
-  // events.ts). Cố tình KHÔNG đưa 2 id này riêng lẻ vào EXPANSION_IDS bên
-  // dưới — gộp chung thành 1 nút duy nhất (xem EVENT_CARDS_EXPANSION_LABEL/
-  // renderExpansionCheckboxes()) vì tách riêng từng bộ sẽ để lộ bộ bài quá ít
-  // lá (12-13 lá thường mỗi bộ) so với gộp chung (21 lá thường).
-  high_noon: "Bộ lá sự kiện High Noon — 11/13 lá đã hoạt động (thiếu Ghost Town).",
-  a_fistful_of_cards: "Bộ lá sự kiện A Fistful of Cards — 11/14 lá đã hoạt động (thiếu Dead Man/Law of the West/Peyote/Abandoned Mine).",
-};
-const EXPANSION_IDS: ExpansionId[] = ["dodge_city", "custom_characters"];
-
-// Bản RÚT GỌN của EXPANSION_DESCRIPTIONS.dodge_city — CHỈ dùng ở khối tuỳ
-// chọn "Phòng chờ" qua mạng (renderNetworkExpansionCard() bên dưới), nơi mô
-// tả hiện LUÔN ra màn hình (không phải tooltip rê chuột như hotseat) nên bản
-// đầy đủ liệt kê hết 16 lá mới sẽ quá dài. Giữ đúng ý chính: core xong, giao
-// diện vài lá còn thiếu.
-const DODGE_CITY_SHORT_DESCRIPTION =
-  "Thêm 40 lá mới + 15 nhân vật Dodge City. Core đã xong, nhưng vài lá còn thiếu nút bấm trên giao diện — chỉ nên bật để thử, CHƯA nên bật khi chơi thật.";
-
-// Mở rộng High Noon + A Fistful of Cards — TẠM GỘP thành 1 nút duy nhất (thay
-// vì 2 checkbox riêng như EXPANSION_IDS ở trên) vì mỗi bộ RIÊNG LẺ còn thiếu
-// khá nhiều lá (Ghost Town/Dead Man/Law of the West/Peyote CHƯA cài, xem
-// EXPANSION_EVENT_IDS ở events.ts) — gộp chung cho bộ bài đủ dày (21 lá
-// thường) để chơi thật thay vì để riêng từng bộ mỏng. Bật nút này = bật CẢ 2
-// id "high_noon" VÀ "a_fistful_of_cards" cùng lúc trong `expansions` — luật
-// "random 1 trong 2 lá cuối khi cả 2 bộ cùng bật" đã có sẵn từ trước
-// (setup.ts) không đổi gì. Xem toggleEventCardExpansions() ở main.ts.
-const EVENT_CARDS_EXPANSION_LABEL = "Lá sự kiện — High Noon + A Fistful of Cards (mở rộng, gộp chung)";
-const EVENT_CARDS_EXPANSION_DESCRIPTION =
-  "Gộp chung 2 bộ lá sự kiện thành 1 (tạm thời, vì mỗi bộ riêng còn thiếu vài lá): High Noon (11/13 lá, thiếu Ghost " +
-  "Town) + A Fistful of Cards (11/14 lá, thiếu Dead Man/Law of the West/Peyote/Abandoned Mine). Vẫn giữ đúng luật " +
-  "gốc khi chơi kết hợp 2 bộ: gộp chung lá thường của cả 2 bộ, xáo, cắt còn đúng số lá đã chọn bên dưới, rồi CHỌN " +
-  "NGẪU NHIÊN 1 trong 2 lá cuối 'High Noon'/'A Fistful of Cards' để dùng — lá còn lại không xuất hiện trong ván đó " +
-  "(2 lá cuối này KHÔNG tính vào số lá chọn bên dưới, luôn đúng 1 lá/ván).";
-
 // Tổng số lá sự kiện "thường" (không tính 2 lá cuối "high_noon"/
 // "a_fistful_of_cards") THẬT SỰ có trong bộ bốc — đọc thẳng
 // EXPANSION_EVENT_IDS như renderEventReferenceGroup() ở dưới, để số này tự
@@ -892,6 +843,36 @@ const EVENT_CARDS_EXPANSION_DESCRIPTION =
 const TOTAL_REGULAR_EVENT_CARDS =
   EXPANSION_EVENT_IDS.high_noon.filter((id) => !EVENT_CARDS[id].isFinalCard).length +
   EXPANSION_EVENT_IDS.a_fistful_of_cards.filter((id) => !EVENT_CARDS[id].isFinalCard).length;
+
+// Mô tả bộ mở rộng hiện cho NGƯỜI CHƠI đọc ở phòng chờ — viết theo góc nhìn người
+// chơi (bật lên thì ván có gì khác), không ghi tiến độ code. Bản cũ còn ghi "core
+// đã xong, chưa nên bật khi chơi thật" / "3 nhân vật *ex" từ hồi giao diện chưa
+// làm xong — đã lỗi thời (2026-11: Dodge City đủ nút bấm, *ex có 12 nhân vật).
+// Số nhân vật/số lá đọc thẳng từ core để không lệch nữa.
+const EXPANSION_DESCRIPTIONS: Record<ExpansionId, string> = {
+  dodge_city:
+    "Thêm 40 lá Dodge City (lá mới như Brawl, Punch, Whisky, Tequila; lá vàng đặt trước rồi dùng sau như " +
+    `Derringer, Sombrero, Iron Plate…) và ${EXPANSION_CHARACTER_IDS.dodge_city.length} nhân vật Dodge City vào bộ bốc nhân vật.`,
+  custom_characters:
+    `Thêm ${EXPANSION_CHARACTER_IDS.custom_characters.length} nhân vật tự chế của nhóm (tên có đuôi *ex) vào bộ bốc ` +
+    "nhân vật — không thêm lá bài nào. Tra kỹ năng trong Thư viện bài.",
+  high_noon: "Bộ lá sự kiện High Noon.",
+  a_fistful_of_cards: "Bộ lá sự kiện A Fistful of Cards.",
+};
+const EXPANSION_IDS: ExpansionId[] = ["dodge_city", "custom_characters"];
+
+// Mở rộng High Noon + A Fistful of Cards — gộp thành 1 nút duy nhất (thay vì 2
+// checkbox riêng như EXPANSION_IDS ở trên) vì mỗi bộ RIÊNG LẺ còn thiếu vài lá
+// (Ghost Town/Dead Man/Law of the West/Peyote CHƯA cài, xem EXPANSION_EVENT_IDS
+// ở events.ts) — gộp chung cho bộ bài đủ dày. Bật nút này = bật CẢ 2 id
+// "high_noon" VÀ "a_fistful_of_cards" cùng lúc (xem toggleEventCardExpansions()
+// ở main.ts); luật "random 1 trong 2 lá cuối" có sẵn ở setup.ts.
+const EVENT_CARDS_EXPANSION_LABEL = "Lá sự kiện (High Noon + A Fistful of Cards)";
+const EVENT_CARDS_EXPANSION_DESCRIPTION =
+  "Mỗi vòng, lượt Cảnh sát trưởng lật 1 lá sự kiện đổi luật cho cả bàn (vd Gold Rush, Sniper, Thirst…). " +
+  `Đang có ${TOTAL_REGULAR_EVENT_CARDS} lá của 2 bộ, xáo chung; lá cuối là High Noon hoặc A Fistful of Cards ` +
+  "(chọn ngẫu nhiên 1), có hiệu lực tới hết ván.";
+
 // Luật gốc mục 1.6 (đã có sẵn ở setup.ts) — tối thiểu 12 lá thường.
 const MIN_EVENT_DECK_SIZE = 12;
 export const DEFAULT_EVENT_DECK_SIZE = 12;
@@ -985,7 +966,7 @@ function renderNetworkExpansionCard(
   card.appendChild(hint);
 
   for (const id of EXPANSION_IDS) {
-    const description = id === "dodge_city" ? DODGE_CITY_SHORT_DESCRIPTION : EXPANSION_DESCRIPTIONS[id];
+    const description = EXPANSION_DESCRIPTIONS[id];
     renderNetworkOptionRow(card, selected.includes(id), EXPANSION_LABELS[id], description, () => onToggle(id));
   }
 
@@ -1799,7 +1780,13 @@ function settingsButton(label: string, variant: "outline" | "danger", onClick: (
 // Đợt sửa giao diện — bản THU GỌN của .room-code-box (màn "Phòng chờ") cho
 // vừa dialog hẹp (dọc, canh giữa thay vì 1 hàng ngang) — xem .dialog-code-box,
 // style.css.
-function renderRoomCodeDialogBody(body: HTMLElement, roomCode: string, copyStatus: string | null, onCopy: () => void): void {
+function renderRoomCodeDialogBody(
+  body: HTMLElement,
+  roomCode: string,
+  copyStatus: string | null,
+  onCopy: () => void,
+  onCopyInvite: () => void
+): void {
   const box = document.createElement("div");
   box.className = "dialog-code-box";
 
@@ -1815,9 +1802,16 @@ function renderRoomCodeDialogBody(body: HTMLElement, roomCode: string, copyStatu
   copyBtn.addEventListener("click", onCopy);
   box.appendChild(copyBtn);
 
+  const inviteBtn = document.createElement("button");
+  inviteBtn.type = "button";
+  inviteBtn.className = "btn-copy";
+  inviteBtn.textContent = "Chép link mời";
+  inviteBtn.addEventListener("click", onCopyInvite);
+  box.appendChild(inviteBtn);
+
   const hint = document.createElement("p");
   hint.className = "dialog-code-box__hint";
-  hint.textContent = "Chia sẻ mã này cho bạn bè để họ vào cùng phòng.";
+  hint.textContent = "Gửi mã hoặc link mời cho bạn bè — bấm link là tới đúng phòng này.";
   box.appendChild(hint);
 
   body.appendChild(box);
@@ -2673,21 +2667,19 @@ export function renderNetworkLobby(
   copyBtn.textContent = "Sao chép mã";
   // Chỉ đổi chữ nút tạm thời — không mutate state gì cả nên không cần gọi
   // qua handler/render() lại, xử lý thẳng ở đây cho gọn.
-  copyBtn.addEventListener("click", () => {
-    navigator.clipboard
-      .writeText(roomCode)
-      .then(() => {
-        copyBtn.textContent = "Đã sao chép!";
-        copyBtn.setAttribute("data-copied", "true");
-        setTimeout(() => {
-          copyBtn.textContent = "Sao chép mã";
-          copyBtn.removeAttribute("data-copied");
-        }, 1500);
-      })
-      .catch(() => {});
-  });
+  makeCopyButton(copyBtn, () => roomCode);
+  // Link mời: bạn bè bấm là mở thẳng form có sẵn mã phòng (shared/invite.ts).
+  const inviteBtn = document.createElement("button");
+  inviteBtn.type = "button";
+  inviteBtn.className = "btn-copy";
+  inviteBtn.textContent = "Chép link mời";
+  makeCopyButton(inviteBtn, () => inviteUrl("bang", roomCode));
+  const copyRow = document.createElement("div");
+  copyRow.className = "room-code-box__actions";
+  copyRow.appendChild(copyBtn);
+  copyRow.appendChild(inviteBtn);
   codeBox.appendChild(codeText);
-  codeBox.appendChild(copyBtn);
+  codeBox.appendChild(copyRow);
   container.appendChild(codeBox);
 
   if (abandonedNotice) {
@@ -2854,6 +2846,7 @@ export interface NetworkGameHandlers {
   onOpenRoomCodeDialog(): void;
   onCloseRoomCodeDialog(): void;
   onCopyRoomCode(): void;
+  onCopyInviteLink(): void;
   // "Rời phòng" BÊN TRONG dialog Cài đặt — đóng WebSocket chủ động (khác
   // mất mạng), quay lại màn hình chính.
   onLeaveGame(): void;
@@ -4235,7 +4228,7 @@ export function renderNetworkGame(
   }
   if (options.roomCodeDialogOpen) {
     renderDialog("Mã phòng / Mời", handlers.onCloseRoomCodeDialog, (body) =>
-      renderRoomCodeDialogBody(body, options.roomCode, options.roomCodeCopyStatus, handlers.onCopyRoomCode)
+      renderRoomCodeDialogBody(body, options.roomCode, options.roomCodeCopyStatus, handlers.onCopyRoomCode, handlers.onCopyInviteLink)
     );
   }
   reconcileOpenDialog(

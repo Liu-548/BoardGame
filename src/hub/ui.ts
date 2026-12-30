@@ -9,7 +9,7 @@
 // dòng ghi chú ngay dưới thẻ, không dẫn đi đâu cả.
 
 import "./style.css";
-export type HubGameId = "bang" | "werewolf" | "cau-ca" | "mahjong" | "coup";
+export type HubGameId = "bang" | "werewolf" | "cau-ca" | "co-vua" | "co-tuong" | "co-vay" | "mahjong" | "coup";
 
 // Bản Beta song song (docs/roadmap/LO-TRINH.md) — trước đây chỉ có ở màn
 // "Chọn cách chơi" riêng của Bang! (src/games/bang/client/ui.ts's
@@ -70,6 +70,33 @@ const GAMES: HubGameEntry[] = [
     locked: false,
   },
   {
+    id: "co-vua",
+    title: "Cờ vua",
+    posterGlyph: "♞\uFE0E",
+    posterIsWordmark: false,
+    description: "Bàn 8×8 kinh điển: nhập thành, phong cấp, chiếu hết Vua đối phương. Có đồng hồ, mời hoà, xin đi lại.",
+    playersHint: "2 người",
+    locked: false,
+  },
+  {
+    id: "co-tuong",
+    title: "Cờ tướng",
+    posterGlyph: "帥",
+    posterIsWordmark: false,
+    description: "Xe, Pháo, Mã giữa sông và cung: chiếu bí Tướng đối phương. Biên bản ghi kiểu Việt, cấm chiếu dai.",
+    playersHint: "2 người",
+    locked: false,
+  },
+  {
+    id: "co-vay",
+    title: "Cờ vây",
+    posterGlyph: "碁",
+    posterIsWordmark: false,
+    description: "Đen – Trắng vây đất trên bàn 9×9, 13×13 hoặc 19×19. Tính điểm diện tích, có chấp quân.",
+    playersHint: "2 người",
+    locked: false,
+  },
+  {
     id: "mahjong",
     title: "Mạt Chược",
     posterGlyph: "麻",
@@ -88,6 +115,12 @@ const GAMES: HubGameEntry[] = [
     locked: true,
   },
 ];
+
+// ["A", "B", "C"] -> "A, B và C".
+function joinVietnamese(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`;
+}
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -134,9 +167,15 @@ export function renderHubScreen(
 
   const meta = document.createElement("p");
   meta.className = "hub-header__meta";
-  meta.appendChild(document.createTextNode("Bang! và Ma Sói chơi được ngay"));
-  meta.appendChild(document.createElement("br"));
-  meta.appendChild(document.createTextNode("2 trò nữa sắp có"));
+  // Đếm thẳng từ GAMES để thêm/mở khoá game mới là dòng này tự đúng (trước đây
+  // viết cứng "Bang! và Ma Sói" nên quên cập nhật khi Câu cá ra mắt).
+  const playable = GAMES.filter((g) => !g.locked).map((g) => g.title);
+  const comingCount = GAMES.length - playable.length;
+  meta.appendChild(document.createTextNode(`${joinVietnamese(playable)} chơi được ngay`));
+  if (comingCount > 0) {
+    meta.appendChild(document.createElement("br"));
+    meta.appendChild(document.createTextNode(`${comingCount} trò nữa sắp có`));
+  }
 
   // Cột phải gộp chung `meta` + link Bản Beta/Về bản chính, canh phải cả 2 —
   // tách khỏi `header` (flex `space-between` 2 cột) để không bị đếm nhầm

@@ -7,6 +7,7 @@ import { validateConfig } from "../core/setup";
 import { describeLog, describeTurn, MAYOR_INFO, phaseTitle, ROLE_INFO, ROLE_LABEL, TEAM_LABEL, wakeOrder } from "./turn";
 import type { ButtonSpec } from "./turn";
 import { playRoleReveal, roleCard } from "./cards";
+import { inviteUrl, makeCopyButton } from "../../../shared/invite";
 
 type Lobby = Extract<ServerMessage, { type: "lobby" }>;
 
@@ -212,6 +213,12 @@ export function renderForm(root: HTMLElement, init: { name: string; code: string
   const err = el("p", "ww-error", init.error ?? "");
   err.hidden = !init.error;
   const join = () => h.onJoin(nameInput.value, codeInput.value);
+  // Enter ở ô tên/mã = bấm "Vào phòng" (điện thoại: nút "Đi" trên bàn phím).
+  for (const input of [nameInput, codeInput]) {
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") join();
+    });
+  }
   const codeRow = el("div", "ww-coderow");
   add(codeRow, codeInput, button("Tạo mã mới", () => (codeInput.value = h.makeCode()), "ww-btn ww-btn--ghost"));
   const panel = el("div", "ww-panel ww-form__panel");
@@ -246,10 +253,14 @@ export function renderLobby(root: HTMLElement, lobby: Lobby, myId: string, roomC
   const me = lobby.players.find((p) => p.playerId === myId);
   const wrap = el("div", "ww-screen ww-lobby");
   const head = el("header", "ww-lobbyhead");
-  const copy = button("Chép mã", () => {
-    navigator.clipboard?.writeText(roomCode).then(() => (copy.textContent = "Đã chép"), () => undefined);
-  }, "ww-btn ww-btn--ghost ww-btn--small");
-  add(head, el("h1", "ww-lobbyhead__title", `Phòng ${roomCode}`), copy);
+  const copy = button("Chép mã", () => undefined, "ww-btn ww-btn--ghost ww-btn--small");
+  makeCopyButton(copy, () => roomCode);
+  // Link mời: bạn bè bấm là tới thẳng form có sẵn mã phòng (shared/invite.ts).
+  const copyLink = button("Chép link mời", () => undefined, "ww-btn ww-btn--ghost ww-btn--small");
+  makeCopyButton(copyLink, () => inviteUrl("werewolf", roomCode));
+  const copyRow = el("div", "ww-lobbyhead__actions");
+  add(copyRow, copy, copyLink);
+  add(head, el("h1", "ww-lobbyhead__title", `Phòng ${roomCode}`), copyRow);
   wrap.appendChild(head);
 
   if (lobby.inGame) {
@@ -419,7 +430,22 @@ export function createGameFrame(root: HTMLElement, h: GameHandlers): GameFrame {
   add(title, titleMain, titleSub);
   const clock = el("span", "ww-top__clock");
   const roleBtn = button("🎴 Vai của tôi", () => (rolePanel.hidden = !rolePanel.hidden), "ww-btn ww-btn--small ww-btn--ghost");
-  const leave = button("Rời", h.onLeave, "ww-btn ww-btn--small ww-btn--link");
+  // Giữa ván phải bấm 2 lần mới rời (chạm nhầm góc màn hình là văng khỏi ván);
+  // ván đã kết thúc thì rời ngay.
+  let leaveArmed = false;
+  let leaveTimer: ReturnType<typeof setTimeout> | null = null;
+  const leave = button("Rời", () => {
+    if (leaveArmed || current?.phase.kind === "ended") return h.onLeave();
+    leaveArmed = true;
+    leave.textContent = "Rời thật?";
+    leave.classList.add("ww-btn--danger");
+    if (leaveTimer) clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => {
+      leaveArmed = false;
+      leave.textContent = "Rời";
+      leave.classList.remove("ww-btn--danger");
+    }, 3000);
+  }, "ww-btn ww-btn--small ww-btn--link");
   const [libBtn, library] = libraryToggle("ww-btn ww-btn--small ww-btn--ghost");
   libBtn.textContent = "📖";
   libBtn.title = libBtn.ariaLabel = "Thư viện vai";

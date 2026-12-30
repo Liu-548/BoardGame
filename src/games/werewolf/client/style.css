@@ -92,7 +92,8 @@ body.ww-active.ww-day {
 .ww-coderow input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; }
 
 /* ---- Phòng chờ ---- */
-.ww-lobbyhead { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.ww-lobbyhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.ww-lobbyhead__actions { display: flex; gap: 0.4rem; }
 .ww-lobbyhead__title { margin: 0; font: 700 clamp(1.9rem, 8vw, 2.4rem)/1.05 var(--ww-display); }
 .ww-players { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
 .ww-player { display: flex; gap: 0.6rem; align-items: center; min-height: 2.75rem; padding: 0.35rem 0.55rem; background: var(--ww-panel-2); border: 1px solid transparent; border-radius: 0.65rem; }

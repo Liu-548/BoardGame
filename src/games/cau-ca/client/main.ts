@@ -59,7 +59,8 @@ export function resumeCauCa(root: HTMLElement, onExit: () => void): boolean {
   return true;
 }
 
-export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { name: string; code: string }): void {
+// `inviteCode`: mở từ link mời (?vao=cau-ca&phong=MÃ) — form có sẵn mã phòng.
+export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { name: string; code: string }, inviteCode?: string): void {
   let conn: RoomClient | null = null;
   let roomCode = "";
   let myId: string | null = null;
@@ -67,7 +68,7 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
   let view: CauCaView | null = null;
   let selected: Card | null = null; // lá trên tay đang chọn
   let dismissedEnded = false; // đã bấm "Về phòng chờ" sau khi hết ván
-  let draft = { name: readName(), code: "" };
+  let draft = { name: readName(), code: inviteCode ?? "" };
   // Đồng hồ đếm ngược chọn lá cho lá lật — chỉ sửa chữ, không vẽ lại cả màn.
   const clock = setInterval(() => {
     const span = root.querySelector(".cc-clock");
@@ -97,8 +98,11 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
 
   function join(name: string, code: string): void {
     const cleanCode = code.trim().toUpperCase();
-    if (!cleanCode) return showForm("Hãy nhập hoặc tạo mã phòng");
+    // Ghi nhận chữ đã gõ TRƯỚC khi báo lỗi — trước đây báo "thiếu mã" xong vẽ lại
+    // form bằng draft cũ nên tên vừa gõ biến mất, phải gõ lại.
     draft = { name, code: cleanCode };
+    if (!name.trim()) return showForm("Hãy nhập tên của bạn");
+    if (!cleanCode) return showForm("Hãy nhập hoặc tạo mã phòng");
     saveSession(name, cleanCode);
     try {
       localStorage.setItem(NAME_KEY, name.trim());
