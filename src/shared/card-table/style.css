@@ -106,7 +106,7 @@
 
 .ct-seats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: 0.5rem;
 }
 .ct-seat {
@@ -166,6 +166,28 @@
   width: 1.7rem;
   height: 2.4rem;
   font-size: 0.8rem;
+}
+
+/* Bài của mình + nút bấm: dính đáy màn hình để trên điện thoại không phải cuộn. */
+.ct-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--color-card-border);
+  background: var(--color-bg);
+}
+.ct-actions__bet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.ct-slider {
+  flex: 1 1 9rem;
+  accent-color: var(--ct-accent);
 }
 
 .ct-win {

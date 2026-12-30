@@ -9,7 +9,7 @@
 // dòng ghi chú ngay dưới thẻ, không dẫn đi đâu cả.
 
 import "./style.css";
-export type HubGameId = "bang" | "werewolf" | "cau-ca" | "mahjong" | "coup";
+export type HubGameId = "bang" | "werewolf" | "cau-ca" | "poker" | "mahjong" | "coup";
 
 // Bản Beta song song (docs/roadmap/LO-TRINH.md) — trước đây chỉ có ở màn
 // "Chọn cách chơi" riêng của Bang! (src/games/bang/client/ui.ts's
@@ -68,6 +68,16 @@ const GAMES: HubGameEntry[] = [
     posterIsWordmark: false,
     description: "Bài Tây: câu lá trên bàn bằng cặp cộng 10, gom bài đỏ, ai nhiều điểm hơn mốc thì thắng.",
     playersHint: "3–4 người",
+    locked: false,
+    group: "bai-tay",
+  },
+  {
+    id: "poker",
+    title: "Poker",
+    posterGlyph: "A♠ K♠",
+    posterIsWordmark: false,
+    description: "Texas Hold'em: 2 lá riêng, 5 lá chung, tố hay bỏ. Hết chip là bị loại, chơi tới người cuối.",
+    playersHint: "2–8 người",
     locked: false,
     group: "bai-tay",
   },

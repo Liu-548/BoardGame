@@ -9,12 +9,14 @@
 
 import { WerewolfRoom } from "../games/werewolf/server/room";
 import { CauCaRoom } from "../games/cau-ca/server/room";
+import { PokerRoom } from "../games/poker/server/room";
 import { Room } from "../games/bang/server/room";
 
 export interface Env {
   ROOM: DurableObjectNamespace;
   WEREWOLF_ROOM: DurableObjectNamespace;
   CAU_CA_ROOM: DurableObjectNamespace;
+  POKER_ROOM: DurableObjectNamespace;
 }
 
 export default {
@@ -25,6 +27,8 @@ export default {
     if (werewolf) return env.WEREWOLF_ROOM.get(env.WEREWOLF_ROOM.idFromName(werewolf[1])).fetch(request);
     const cauCa = url.pathname.match(/^\/cau-ca\/room\/([^/]+)\/?$/);
     if (cauCa) return env.CAU_CA_ROOM.get(env.CAU_CA_ROOM.idFromName(cauCa[1])).fetch(request);
+    const poker = url.pathname.match(/^\/poker\/room\/([^/]+)\/?$/);
+    if (poker) return env.POKER_ROOM.get(env.POKER_ROOM.idFromName(poker[1])).fetch(request);
 
     const match = url.pathname.match(/^\/room\/([^/]+)\/?$/);
 
@@ -39,4 +43,4 @@ export default {
   },
 };
 
-export { Room, WerewolfRoom, CauCaRoom };
+export { Room, WerewolfRoom, CauCaRoom, PokerRoom };
