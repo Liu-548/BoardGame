@@ -1,6 +1,7 @@
 // Vẽ bàn Xì dách. Nhập tên, phòng chờ và nối mạng do khung chung lo (src/shared/card-table/client.ts).
 import type { TableContext, TableGame } from "../../../shared/card-table/client";
 import { add, button, cardRow, chips, el } from "../../../shared/card-table/dom";
+import { roundTable } from "../../../shared/card-table/round-table";
 import type { HandValue } from "../core/hand";
 import type { Config, Settlement } from "../core/types";
 import { BETS, HANDS_PER_DEALER, TOTAL_HANDS } from "../core/types";
@@ -41,7 +42,7 @@ function statusText(v: XiDachView): string {
     case "NEXT_HAND":
       return v.pending.endsAt === null ? "Tạm dừng vì cả ván không ai bấm gì." : "Hết ván, sắp mở ván mới…";
     case "NEED_DRAW": {
-      if (v.moves) return youDeal ? "Lượt nhà cái: rút thêm, hoặc xét bài từng người." : "Lượt của bạn: rút thêm hay dừng?";
+      if (v.moves) return youDeal ? "Lượt nhà cái: rút thêm, hoặc chạm vào từng người để xét." : "Lượt của bạn: rút thêm hay dừng?";
       const { playerId } = v.pending;
       return `Chờ ${v.players.find((p) => p.id === playerId)?.name}…`;
     }
@@ -52,17 +53,23 @@ function statusText(v: XiDachView): string {
 function seat(v: XiDachView, p: ViewPlayer, index: number, ctx: TableContext): HTMLElement {
   const isDealer = index === v.dealer;
   const turn = v.pending?.kind === "NEED_DRAW" && v.pending.playerId === p.id;
-  const canCheck = v.moves?.check && !isDealer && !p.settled;
-  return add(
-    el("div", `ct-seat ${turn ? "ct-seat--turn" : ""}`),
-    el("strong", "", p.name + (p.id === v.youId ? " (bạn)" : "")),
+  const isMe = p.id === v.youId;
+  const lines = [
+    el("strong", "", (isDealer ? "👑 " : "") + (isMe ? "Bạn" : p.name)),
     el("span", "", `${chips(p.chips)} chip`),
-    el("span", "ct-muted", [isDealer ? "👑 nhà cái" : p.bet ? `cược ${p.bet}` : "chưa cược", p.away && "vắng"].filter(Boolean).join(" · ")),
-    p.cardCount && p.id !== v.youId ? cardRow(p.cards, p.cardCount, "ct-cards--small") : null,
-    p.value && p.id !== v.youId ? el("span", "", valueText(p.value)) : null,
+    el("span", "ct-muted", [isDealer ? "nhà cái" : p.bet ? `cược ${p.bet}` : "chưa cược", p.away && "vắng"].filter(Boolean).join(" · ")),
+    // Bài nhà cái đã nằm lớn ở giữa bàn, bài mình ở khung dưới.
+    p.cardCount && !isMe && !isDealer ? cardRow(p.cards, p.cardCount, "ct-cards--small") : null,
+    p.value && !isMe && !isDealer ? el("span", "", valueText(p.value)) : null,
     p.settled ? el("span", winLose(p.settled.chips), settledText(p.settled)) : null,
-    canCheck ? button("Xét", () => ctx.send({ type: "CHECK_ONE", targetId: p.id }), "ct-btn--primary") : null,
-  );
+  ];
+  // Tới lượt cái xét: cả ô người chơi thành nút cho dễ chạm.
+  if (v.moves?.check && !isDealer && !p.settled) {
+    const check = button("", () => ctx.send({ type: "CHECK_ONE", targetId: p.id }), "ct-seat ct-seat--check");
+    check.setAttribute("aria-label", `Xét ${p.name}`);
+    return add(check, ...lines, el("span", "ct-seat__check", "Xét"));
+  }
+  return add(el("div", `ct-seat ${turn ? "ct-seat--turn" : ""}`), ...lines);
 }
 
 function controls(v: XiDachView, me: ViewPlayer, ctx: TableContext): HTMLElement | null {
@@ -106,15 +113,17 @@ function renderTable(v: XiDachView, ctx: TableContext): HTMLElement {
     el("div", "ct-screen"),
     el("p", `ct-status ${waitingForMe ? "ct-status--me" : ""}`, statusText(v)),
     v.over ? ranking(v) : null,
-    add(
-      el("div", "ct-felt"),
-      el("span", "", `Ván ${v.handNo}/${v.config.totalHands}`),
-      el("strong", "", `Nhà cái: ${dealer.name}`),
-      dealer.cardCount ? cardRow(dealer.cards, dealer.cardCount) : el("span", "", "Chưa chia bài"),
-      dealer.value ? el("span", "ct-pot", valueText(dealer.value)) : null,
-      paused ? button("Mở ván mới", () => ctx.send({ type: "NEXT_HAND" }), "ct-btn--primary") : null,
+    roundTable(
+      v.players.map((p, i) => seat(v, p, i, ctx)),
+      v.players.findIndex((p) => p.id === v.youId),
+      add(el("div"), el("strong", "", `Ván ${v.handNo}/${v.config.totalHands}`), el("span", "", `Cái: ${dealer.name}`)),
+      add(
+        el("div"),
+        dealer.cardCount ? cardRow(dealer.cards, dealer.cardCount) : el("span", "", "Chưa chia bài"),
+        dealer.value ? el("span", "ct-pot", valueText(dealer.value)) : null,
+        paused ? button("Mở ván mới", () => ctx.send({ type: "NEXT_HAND" }), "ct-btn--primary") : null,
+      ),
     ),
-    add(el("div", "ct-seats"), ...v.players.map((p, i) => seat(v, p, i, ctx))),
     me
       ? add(
           el("div", "ct-actions"),

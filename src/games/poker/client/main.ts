@@ -1,6 +1,7 @@
 // Vẽ bàn Poker. Nhập tên, phòng chờ và nối mạng do khung chung lo (src/shared/card-table/client.ts).
 import type { TableContext, TableGame } from "../../../shared/card-table/client";
 import { add, button, cardFace, cardRow, chips, el } from "../../../shared/card-table/dom";
+import { roundTable } from "../../../shared/card-table/round-table";
 import type { HandResult, LastAction } from "../core/types";
 import { START_CHIPS } from "../core/types";
 import type { PokerView, ViewPlayer } from "../core/view";
@@ -14,7 +15,6 @@ const ACTION_TEXT: Record<LastAction, string> = {
   small_blind: "mù nhỏ",
   big_blind: "mù lớn",
 };
-const STREETS: Record<number, string> = { 0: "Chưa lật lá chung", 3: "Flop (3 lá chung)", 4: "Turn (lá thứ 4)", 5: "River (lá cuối)" };
 
 // Mức tố đang kéo dở ở máy mình; `key` đổi (sang lượt khác) thì về mức tối thiểu.
 let raiseDraft = { key: "", to: 0 };
@@ -30,17 +30,17 @@ function statusText(v: PokerView): string {
 
 function seat(v: PokerView, p: ViewPlayer, index: number): HTMLElement {
   const turn = v.pending?.kind === "NEED_BET" && v.pending.playerId === p.id;
-  const tags = [index === v.button && "Ⓓ nút", p.away && "vắng"].filter(Boolean).join(" · ");
   const action = p.lastAction ? ACTION_TEXT[p.lastAction] : "";
   const out = p.place !== null && p.place > 1;
   const won = v.result?.pots.flatMap((pot) => pot.winners).filter((w) => w.playerId === p.id).reduce((sum, w) => sum + w.amount, 0);
+  const isMe = p.id === v.youId;
+  const note = [p.away && "vắng", !out && (p.bet > 0 && !v.result ? `${action} ${chips(p.bet)}` : action)].filter(Boolean).join(" · ");
   return add(
     el("div", `ct-seat ${turn ? "ct-seat--turn" : ""} ${p.inHand ? "" : "ct-seat--dim"}`),
-    el("strong", "", p.name + (p.id === v.youId ? " (bạn)" : "")),
+    el("strong", "", (index === v.button ? "Ⓓ " : "") + (isMe ? "Bạn" : p.name)),
     el("span", "", p.place ? `Hạng ${p.place}` : `${chips(p.chips)} chip`),
-    tags ? el("span", "ct-muted", tags) : null,
-    p.inHand && p.id !== v.youId ? cardRow(p.cards, 2, "ct-cards--small") : null,
-    !out && action ? el("span", "", p.bet > 0 && !v.result ? `${action} ${chips(p.bet)}` : action) : null,
+    p.inHand && !isMe ? cardRow(p.cards, 2, "ct-cards--small") : null,
+    note ? el("span", "ct-muted", note) : null,
     won ? el("span", "ct-win", `Ăn ${chips(won)}`) : null,
   );
 }
@@ -102,15 +102,22 @@ function renderTable(v: PokerView, ctx: TableContext): HTMLElement {
   return add(
     el("div", "ct-screen"),
     el("p", `ct-status ${v.moves ? "ct-status--me" : ""}`, statusText(v)),
-    add(
-      el("div", "ct-felt"),
-      el("span", "", `Ván ${v.handNo} · Mù ${chips(v.smallBlind)}/${chips(v.smallBlind * 2)} · tăng mù sau ${v.handsToNextLevel} ván`),
-      board,
-      el("span", "", STREETS[v.board.length]),
-      v.result ? resultLines(v.result, v) : el("span", "ct-pot", `Hũ: ${chips(v.pot)}`),
-      paused ? button("Chia ván mới", () => ctx.send({ type: "NEXT_HAND" }), "ct-btn--primary") : null,
+    roundTable(
+      v.players.map((p, i) => seat(v, p, i)),
+      v.players.findIndex((p) => p.id === v.youId),
+      add(
+        el("div"),
+        el("strong", "", `Ván ${v.handNo}`),
+        el("span", "", `Mù ${chips(v.smallBlind)}/${chips(v.smallBlind * 2)}`),
+        el("span", "", `tăng sau ${v.handsToNextLevel} ván`),
+      ),
+      add(
+        el("div"),
+        board,
+        v.result ? resultLines(v.result, v) : el("span", "ct-pot", `Hũ: ${chips(v.pot)}`),
+        paused ? button("Chia ván mới", () => ctx.send({ type: "NEXT_HAND" }), "ct-btn--primary") : null,
+      ),
     ),
-    add(el("div", "ct-seats"), ...v.players.map((p, i) => seat(v, p, i))),
     me?.cards?.length
       ? add(
           el("div", "ct-actions"),
@@ -130,7 +137,7 @@ export const pokerGame: TableGame<PokerView> = {
     "Mỗi người 2 lá riêng, bàn mở dần 5 lá chung. Bài của bạn là 5 lá mạnh nhất trong 7 lá.",
     "Thứ tự: thùng phá sảnh > tứ quý > cù lũ > thùng > sảnh > sám cô > hai đôi > đôi > mậu thầu.",
     "Có 4 vòng cược. Mỗi lượt 30 giây, hết giờ máy tự xem bài, không xem được thì bỏ bài.",
-    "Mù tăng dần sau mỗi 5 ván.",
+    "Ⓓ là người chia bài: hai người kế tiếp đặt mù. Mù tăng dần sau mỗi 5 ván.",
   ],
   isOver: (v) => v.over,
   endsAt: (v) => v.pending?.endsAt ?? null,

@@ -2005,3 +2005,10 @@ Luật chốt với chủ dự án trước khi viết `core/`: `docs/poker/01-L
 - Ai rớt mạng đúng lúc đổi: mở lại trong 30 phút được dẫn sang game mới (`MOVED_KEY`). Mã phòng đang có nhóm khác dùng ở game kia, hoặc quá số người tối đa (Câu cá 4 người) thì từ chối, cả phòng ở yên.
 - `RoomClient` bỏ qua tin tới trễ sau khi đã rời phòng (trước đây có thể vẽ đè lên màn mới).
 - Kiểm: 1006 test, Playwright 6 máy trên nhân Chrome và Safari: đổi vòng Poker → Xì dách → Câu cá → Poker, F5, rớt mạng lúc đổi, khách giả lệnh bị chặn. Chưa làm cho Bang!/Ma Sói.
+
+## Bàn tròn cho Câu cá, Poker, Xì dách (2026-12-30)
+
+- `src/shared/card-table/round-table.ts`: mình ngồi dưới cùng, người khác quanh bàn theo chiều kim đồng hồ (cùng kiểu `TABLE_SLOTS` của Bang!), bài chung ở giữa. Người đang tới lượt viền vàng. Xếp bằng lưới CSS, không `position: absolute`.
+- Xì dách: tới lượt cái xét thì chạm thẳng vào ô người chơi (cả ô là nút) thay cho nút "Xét" riêng. Bài nhà cái chỉ hiện ở giữa bàn. Câu cá: số lá nọc dời vào giữa bàn.
+- Hàng bài chung đặt sát trên để khung nút dính đáy không che trên máy thấp; xoay ngang thì ô người chơi dẹt lại.
+- Kiểm: Playwright nhân Chrome + Safari, bàn 8 người ở 8 cỡ màn hình (Câu cá 4 người, chơi hết ván), không ô nào đè nhau hay tràn, 4 máy thấy cùng một thứ tự ngồi.
