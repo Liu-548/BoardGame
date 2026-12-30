@@ -156,7 +156,7 @@ export function mountCauCa(root: HTMLElement, onExit: (next?: NextGame) => void,
   function refresh(): void {
     if (!myId || !lobby) return;
     const atTable = view !== null && !view.over;
-    menu.update(myId === lobby.ownerId, atTable, atTable || lobby.inGame);
+    menu.update(myId === lobby.ownerId, atTable, atTable || lobby.inGame, lobby.players.filter((p) => p.connected).length);
     if (!view || (!lobby.inGame && !view.over)) {
       renderLobby(root, lobby, myId, roomCode, { onStart: () => conn?.send({ type: "start_game" }), onLeave: () => leave() });
       root.firstElementChild?.appendChild(menu.panel);

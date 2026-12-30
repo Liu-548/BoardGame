@@ -2022,3 +2022,11 @@ Luật: `docs/tien-len/01-LUAT.md` (chỗ tự chọn có dấu (*)).
 - Tay 13 lá xếp 7 lá mỗi hàng trên điện thoại dọc, 1 hàng khi xoay ngang. Hết ván thì lật bài còn lại của mọi người.
 - `wrangler.jsonc`: migration v9 (`TienLenRoom`). Vẫn phải ghép code 3 game cờ (v4–v6) trước khi deploy.
 - Kiểm: 72 test mới (có bot chơi 60 trận), Playwright nhân Chrome + Safari ở 8 cỡ màn hình, chơi hết trận 5 ván với 2, 3, 4 người. Sảnh 12 lá và chặt heo được dựng giả để xem giao diện. Chưa thử điện thoại thật.
+
+## Khoá số người chơi (2026-12-30)
+
+- **Lỗi đã sửa:** người vào giữa trận được xếp "chờ trận sau" mà không đếm chỗ, nên trận kế có thể quá số người tối đa (Tiến lên 5–6 người thì hết bài để chia).
+- Khoá nằm ở khung phòng chung (`src/shared/room/`) nên áp dụng cho Tiến lên, Câu cá (4), Poker, Xì dách (8), Ma Sói (20). Bang! có khung riêng, vốn đã chặn trên 8 người lúc bắt đầu.
+- 4 lớp: vào phòng (kể cả giữa trận), đổi game, chen vào lúc nhóm đang chuyển game (giữ chỗ 30 giây, `heldUntil`), và lúc bấm Bắt đầu (`tooManyPlayers`).
+- Tính chỗ bằng `takenSeats()`: thoát ở phòng chờ thì nhả chỗ cho người khác, rớt mạng giữa trận vẫn giữ chỗ.
+- Menu chủ phòng khoá nút game không đủ chỗ và ghi rõ lý do.

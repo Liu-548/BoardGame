@@ -217,7 +217,7 @@ export function mountTableGame<V>(game: TableGame<V>, root: HTMLElement, onExit:
   function refresh(): void {
     if (!myId || !lobby) return;
     const atTable = view !== null && !game.isOver(view);
-    menu.update(myId === lobby.ownerId, atTable, atTable || lobby.inGame);
+    menu.update(myId === lobby.ownerId, atTable, atTable || lobby.inGame, lobby.players.filter((p) => p.connected).length);
     if (view === null) return root.replaceChildren(renderLobby(lobby));
     const isOwner = myId === lobby.ownerId;
     const over = game.isOver(view);

@@ -2,7 +2,7 @@
 // Tuân thủ CLAUDE.md: acceptWebSocket + webSocketMessage/Close/Error (quy tắc 7), không setTimeout/
 // setInterval (8), không fetch treo (9). Mọi thứ cần nhớ nằm trong ctx.storage hoặc attachment socket.
 import type { ClientMessage, LobbyPlayer, ServerMessage } from "./protocol";
-import { decideJoin, pickOwner, rejectImport, viewHash } from "./logic";
+import { decideJoin, pickOwner, rejectImport, takenSeats, tooManyPlayers, viewHash } from "./logic";
 import type { Seat } from "./logic";
 
 export interface GameAdapter<S, A, V, C> {
@@ -47,6 +47,7 @@ const CODE_KEY = "code"; // mã phòng, để tìm phòng cùng mã ở game kh�
 const MOVED_KEY = "moved"; // phòng vừa đổi sang game khác
 // Ai mất mạng lúc đổi game, quay lại trong khoảng này thì được dẫn sang game mới. Quá hạn thì mã phòng dùng lại như thường.
 const MOVED_TTL_MS = 30 * 60_000;
+const HOLD_SEAT_MS = 30_000; // giữ chỗ cho nhóm vừa đổi game sang trong lúc máy từng người nối lại
 // D-44: "đang kết nối" = có tin nhắn trong 90s gần nhất (client ping mỗi 20s).
 const STALE_SOCKET_MS = 90_000;
 
@@ -135,7 +136,7 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
       players,
       ownerId: pickOwner(seats.map((s) => s.playerId), connected),
       config,
-      configError: active ? null : this.adapter.validateConfig(config, playing.length),
+      configError: active ? null : (tooManyPlayers(playing.length, this.adapter.maxPlayers) ?? this.adapter.validateConfig(config, playing.length)),
       devTools: this.devTools,
       testRoles: this.devTools ? await this.getTestRoles() : null,
       inGame: active,
@@ -240,7 +241,9 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
     if (moved && Date.now() - moved.at < MOVED_TTL_MS) return this.send(ws, { type: "switch_game", game: moved.game });
     const seats = await this.getSeats();
     const game = await this.getGame();
-    const decision = decideJoin(seats, this.connectedIds(), game !== null, name, token, this.adapter.maxPlayers);
+    const connected = this.connectedIds();
+    const taken = takenSeats(seats, connected, this.isActive(game), Date.now());
+    const decision = decideJoin(seats, connected, taken, game !== null, name, token, this.adapter.maxPlayers);
     if (decision.kind === "reject") {
       this.send(ws, { type: "join_rejected", reason: decision.reason });
       return;
@@ -295,6 +298,9 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
     const connected = this.connectedIds();
     // Chỉ người đang kết nối được vào ván; ghế mất kết nối bị bỏ (họ vào lại sẽ chờ ván sau).
     const players = seats.filter((s) => !s.waiting && connected.has(s.playerId));
+    // Khoá cuối: vẫn có thể dư người khi máy ngủ quá 90s (đã nhường chỗ) rồi tỉnh lại.
+    const tooMany = tooManyPlayers(players.length, this.adapter.maxPlayers);
+    if (tooMany) return this.send(ws, { type: "error", message: tooMany });
     const config = await this.currentConfig(players.length);
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     const list = players.map((s) => ({ id: s.playerId, name: s.name }));
@@ -368,7 +374,7 @@ export abstract class BaseRoom<S, A extends { type: string }, V, C> {
   private async importSeats(incoming: Seat[]): Promise<Response> {
     const reason = rejectImport(await this.getSeats(), this.connectedIds(), incoming, this.adapter.maxPlayers);
     if (reason) return new Response(reason, { status: 409 });
-    await this.ctx.storage.put(SEATS_KEY, incoming);
+    await this.ctx.storage.put(SEATS_KEY, incoming.map((s) => ({ ...s, heldUntil: Date.now() + HOLD_SEAT_MS })));
     await this.ctx.storage.delete([GAME_KEY, MOVED_KEY]);
     await this.ctx.storage.deleteAlarm();
     return new Response(null, { status: 204 });
