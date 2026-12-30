@@ -129,10 +129,10 @@ with sync_playwright() as p:
     start(a, b, "Cờ tướng")
     red, blk = (a, b) if my_color(a) == "Đỏ" else (b, a)
     def spot(page, pnt):  # điểm theo toạ độ trong (thứ tự DOM = chỉ số điểm)
-        return page.locator(".ct-spot").nth(pnt)
+        return page.locator(".tuong-spot").nth(pnt)
     P = lambda c, r: r * 9 + c
     def xq(page, frm, to):
-        tap(page, spot(page, frm)); page.wait_for_selector(".ct-dot, .ct-ring"); tap(page, spot(page, to))
+        tap(page, spot(page, frm)); page.wait_for_selector(".tuong-dot, .tuong-ring"); tap(page, spot(page, to))
     # Quân nằm đúng giao điểm: tâm ảnh quân trùng tâm điểm chạm
     box = spot(red, P(4, 9)).bounding_box(); img = spot(red, P(4, 9)).locator("img").bounding_box()
     ok(abs((box["x"] + box["width"] / 2) - (img["x"] + img["width"] / 2)) < 2, "Cờ tướng: ảnh quân căn đúng giữa giao điểm")
@@ -142,7 +142,7 @@ with sync_playwright() as p:
     xq(blk, P(6, 0), P(4, 2)); wait_text(red, ".duel-log li", "Tượng 7 tiến 5")
     xq(red, P(4, 7), P(4, 3)); wait_text(blk, ".duel-log li", "Pháo 5 tiến 4")  # Pháo ăn Tốt đầu, Tượng thành ngòi → chiếu Tướng
     wait_text(blk, ".duel-notice", "bị chiếu")
-    ok(blk.locator(".ct-spot--check").count() == 1, "Cờ tướng: Tướng bị chiếu có vòng đỏ")
+    ok(blk.locator(".tuong-spot--check").count() == 1, "Cờ tướng: Tướng bị chiếu có vòng đỏ")
     red.screenshot(path=OUT + "20-tuong-may-tinh.png", full_page=True)
     blk.screenshot(path=OUT + "21-tuong-dien-thoai.png", full_page=True)
     # Đen xin thua (bấm 2 lần)

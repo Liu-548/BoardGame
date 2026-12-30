@@ -3,6 +3,9 @@ import "./style.css";
 import { getOrCreateToken } from "../../../shared/room/identity";
 import { RoomClient } from "../../../shared/room/net";
 import type { ServerMessage } from "../../../shared/room/protocol";
+import { isCardGame } from "../../../shared/card-table/games";
+import type { NextGame } from "../../../shared/card-table/games";
+import { createHostMenu } from "../../../shared/card-table/host-menu";
 import type { Action, Card } from "../core/types";
 import type { CauCaView } from "../core/view";
 import { canCapture, canDiscard, captureTargets, sameCard } from "../core/rules";
@@ -47,7 +50,7 @@ function clearSession(): void {
 }
 
 // Gọi lúc mở trang: nếu tab này đang ở trong phòng Câu cá thì vào lại, trả true.
-export function resumeCauCa(root: HTMLElement, onExit: () => void): boolean {
+export function resumeCauCa(root: HTMLElement, onExit: (next?: NextGame) => void): boolean {
   let saved: { name: string; code: string } | null = null;
   try {
     saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null");
@@ -60,7 +63,7 @@ export function resumeCauCa(root: HTMLElement, onExit: () => void): boolean {
 }
 
 // `inviteCode`: mở từ link mời (?vao=cau-ca&phong=MÃ) — form có sẵn mã phòng.
-export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { name: string; code: string }, inviteCode?: string): void {
+export function mountCauCa(root: HTMLElement, onExit: (next?: NextGame) => void, resume?: { name: string; code: string }, inviteCode?: string): void {
   let conn: RoomClient | null = null;
   let roomCode = "";
   let myId: string | null = null;
@@ -69,6 +72,7 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
   let selected: Card | null = null; // lá trên tay đang chọn
   let dismissedEnded = false; // đã bấm "Về phòng chờ" sau khi hết ván
   let draft = { name: readName(), code: inviteCode ?? "" };
+  const menu = createHostMenu("cau-ca", (message) => conn?.send(message));
   // Đồng hồ đếm ngược chọn lá cho lá lật — chỉ sửa chữ, không vẽ lại cả màn.
   const clock = setInterval(() => {
     const span = root.querySelector(".cc-clock");
@@ -77,13 +81,13 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
     span.textContent = endsAt ? `⏱ ${Math.max(0, Math.ceil((endsAt - conn.serverTime()) / 1000))}s` : "";
   }, 250);
 
-  function leave(): void {
+  function leave(next?: NextGame): void {
     conn?.close();
     conn = null;
     clearInterval(clock);
     clearSession();
     root.replaceChildren();
-    onExit();
+    onExit(next);
   }
 
   function showForm(error: string | null): void {
@@ -93,7 +97,7 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
     myId = null;
     lobby = null;
     view = null;
-    renderForm(root, { ...draft, error }, { onJoin: join, onBack: leave, makeCode });
+    renderForm(root, { ...draft, error }, { onJoin: join, onBack: () => leave(), makeCode });
   }
 
   function join(name: string, code: string): void {
@@ -127,6 +131,9 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
         return showForm(m.reason);
       case "error":
         return toast(m.message);
+      case "switch_game":
+        if (isCardGame(m.game)) leave({ game: m.game, session: draft });
+        return;
       case "lobby":
         lobby = m;
         // Ván bị huỷ → về phòng chờ. Ván đã hết thì giữ màn kết quả tới khi tự bấm "Về phòng chờ".
@@ -152,8 +159,12 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
 
   function refresh(): void {
     if (!myId || !lobby) return;
+    const atTable = view !== null && !view.over;
+    menu.update(myId === lobby.ownerId, atTable, atTable || lobby.inGame, lobby.players.filter((p) => p.connected).length);
     if (!view || (!lobby.inGame && !view.over)) {
-      return renderLobby(root, lobby, myId, roomCode, { onStart: () => conn?.send({ type: "start_game" }), onLeave: leave });
+      renderLobby(root, lobby, myId, roomCode, { onStart: () => conn?.send({ type: "start_game" }), onLeave: () => leave() });
+      root.firstElementChild?.appendChild(menu.panel);
+      return;
     }
     const v = view;
     renderGame(root, v, lobby, roomCode, selected, {
@@ -180,8 +191,12 @@ export function mountCauCa(root: HTMLElement, onExit: () => void, resume?: { nam
         view = null;
         refresh();
       },
-      onLeave: leave,
+      onLeave: () => leave(),
     });
+    // Menu chủ phòng nằm ngay dưới hàng đầu bàn chơi.
+    const top = root.querySelector(".cc-top")!;
+    top.appendChild(menu.toggle);
+    top.parentNode!.insertBefore(menu.panel, top.nextSibling);
   }
 
   if (resume) join(resume.name, resume.code);

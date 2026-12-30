@@ -41,6 +41,7 @@ export class RoomClient {
       this.handlers.onOpen?.();
     });
     ws.addEventListener("message", (event) => {
+      if (this.closedByUser) return; // tin tới trễ sau khi rời phòng: không được vẽ đè lên màn mới
       const message: ServerMessage = JSON.parse(event.data);
       if (message.type === "state") this.offset = message.serverNow - Date.now();
       this.handlers.onMessage(message);

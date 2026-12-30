@@ -1,0 +1,479 @@
+/* CSS chung các bàn bài tây (Poker, Xì dách). Chữ/viền ngoài mặt bàn dùng biến chung nên tự theo chế độ Tối. */
+
+:root {
+  --ct-accent: #1e7a54;
+}
+.ct-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ct-title,
+.ct-screen p {
+  margin: 0;
+}
+.ct-muted {
+  color: var(--color-text-muted);
+}
+.ct-error {
+  color: var(--color-danger);
+}
+.ct-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ct-top {
+  flex-wrap: nowrap;
+}
+.ct-top > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ct-top > .ct-clock {
+  margin-right: auto;
+}
+.ct-host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+.ct-host[hidden] {
+  display: none;
+}
+.ct-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: bold;
+}
+.ct-code {
+  font-size: 1.3rem;
+  letter-spacing: 0.15em;
+}
+.ct-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.ct-rules {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+.ct-rules summary {
+  cursor: pointer;
+}
+.ct-clock {
+  font-weight: bold;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ct-clock--urgent {
+  color: var(--color-danger);
+}
+
+.ct-btn {
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  background: var(--color-bg-panel);
+  color: inherit;
+}
+.ct-btn--primary {
+  border-color: var(--ct-accent);
+  background: var(--ct-accent);
+  color: #fff;
+}
+.ct-btn--ghost {
+  background: transparent;
+}
+.ct-btn[aria-pressed="true"] {
+  border-color: var(--ct-accent);
+  box-shadow: 0 0 0 2px var(--ct-accent);
+}
+.ct-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mặt bàn tròn: luôn nền nỉ xanh chữ sáng, không đổi theo chế độ Tối. Chỗ ngồi: xem round-table.ts. */
+.ct-felt {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "top-left top-mid top-right"
+    "board board board" /* sát trên để khung nút dính đáy không che, kể cả máy thấp */
+    "left info right"
+    "low-left me low-right";
+  gap: 0.4rem;
+  align-items: center;
+  justify-items: center;
+  padding: 0.6rem;
+  border: 0.35rem solid #5b3a21;
+  border-radius: 2.5rem;
+  background: radial-gradient(circle at 50% 45%, #2c7a57, #124030);
+  color: #fff;
+  text-align: center;
+}
+.ct-info,
+.ct-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ct-info {
+  grid-area: info;
+  font-size: 0.8rem;
+}
+.ct-board {
+  grid-area: board;
+  gap: 0.35rem;
+  width: 100%;
+  padding-block: 0.3rem;
+}
+.ct-felt .ct-muted {
+  color: rgba(255, 255, 255, 0.75);
+}
+.ct-felt .ct-win {
+  color: #8df0b4;
+}
+.ct-felt .ct-lose {
+  color: #ffaea3;
+}
+/* 5 lá chung luôn nằm 1 hàng: máy nhỏ hoặc chữ to thì lá tự co lại, không rớt dòng. */
+.ct-board .ct-cards {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+.ct-board .ct-card {
+  flex: 0 1 2.9rem;
+  min-width: 0;
+}
+.ct-pot {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.ct-status {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--color-bg-alt);
+}
+.ct-status--me {
+  outline: 2px solid var(--ct-accent);
+  font-weight: bold;
+}
+
+.ct-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: 100%;
+  max-width: 9rem;
+  padding: 0.3rem 0.25rem;
+  border: 2px solid transparent;
+  border-radius: 0.7rem;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.ct-seat > strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-seat--turn {
+  border-color: #ffd54a;
+  box-shadow: 0 0 0.6rem rgba(255, 213, 74, 0.6);
+}
+.ct-seat--dim {
+  opacity: 0.55;
+}
+.ct-seat--check {
+  border-color: #fff;
+}
+.ct-seat__check {
+  padding: 0.1rem 0.8rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: #124030;
+  font-weight: bold;
+}
+
+.ct-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+}
+.ct-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 4.1rem;
+  border: 1px solid #bbb;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #222;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.ct-card--red {
+  color: #c0392b;
+}
+.ct-card--back {
+  border-color: #fff;
+  background: repeating-linear-gradient(45deg, #8f2a20 0 4px, #a83a2e 4px 8px);
+}
+.ct-card--empty {
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  background: transparent;
+}
+.ct-cards--small {
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+}
+.ct-cards--small .ct-card {
+  flex: 0 1 1.35rem;
+  min-width: 0;
+  height: 1.9rem;
+  border-radius: 0.2rem;
+  font-size: 0.7rem;
+}
+
+/* Tiến lên: bộ dài trên bàn xếp 6 lá mỗi hàng; bài lộ lúc hết ván xuống dòng trong ô người chơi. */
+.ct-board .ct-cards--long {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 2.9rem));
+}
+.ct-board .ct-cards--long .ct-card {
+  width: auto;
+  height: 2.8rem;
+  font-size: 1rem;
+}
+.ct-cards--rest {
+  flex-wrap: wrap;
+}
+.ct-cards--rest .ct-card {
+  flex: 0 0 1.1rem;
+  height: 1.6rem;
+  font-size: 0.6rem;
+}
+/* Tay 13 lá: 7 lá mỗi hàng để đủ rộng cho ngón tay. Lá đang chọn nhô lên. */
+.ct-hand {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 3.2rem));
+  gap: 0.3rem;
+  padding-top: 0.4rem;
+}
+.ct-actions .ct-hand .ct-hand__card {
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+}
+.ct-hand__card .ct-card {
+  width: 100%;
+  height: 3.6rem;
+}
+.ct-hand__card[aria-pressed="true"] {
+  transform: translateY(-0.4rem);
+  box-shadow: 0 0 0 3px #ffd54a;
+}
+.ct-hand .ct-hand__card:disabled {
+  opacity: 1;
+}
+.ct-hand__controls {
+  flex-wrap: nowrap;
+  font-size: 0.85rem;
+}
+.ct-hand__controls .ct-btn {
+  flex: none;
+}
+/* Hết ván không còn nút nào để bấm: đừng che bàn. */
+.ct-actions.ct-actions--static {
+  position: static;
+}
+
+/* Bài của mình + nút bấm: dính đáy màn hình để trên điện thoại không phải cuộn. */
+.ct-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0 -0.25rem; /* phủ cả viền sáng của ô người chơi cuộn bên dưới */
+  padding: 0.6rem 0.25rem;
+  border-top: 1px solid var(--color-card-border);
+  background: var(--color-bg);
+}
+.ct-actions__bet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.ct-actions .ct-btn {
+  padding-inline: 0.8rem;
+}
+.ct-actions__presets {
+  flex-wrap: nowrap;
+}
+.ct-slider {
+  flex: 1 1 0;
+  min-width: 0;
+  accent-color: var(--ct-accent);
+}
+html[data-theme="dark"] .ct-slider {
+  color-scheme: dark; /* Safari: rãnh trượt mặc định màu đen, chìm vào nền tối */
+}
+
+.ct-win {
+  color: #2e9d62;
+  font-weight: bold;
+}
+.ct-lose {
+  color: var(--color-danger);
+  font-weight: bold;
+}
+.ct-scores {
+  border-collapse: collapse;
+}
+.ct-scores th,
+.ct-scores td {
+  padding: 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--color-card-border);
+  text-align: left;
+}
+
+.ct-scores td:nth-child(2) {
+  overflow-wrap: anywhere; /* tên dài không dấu cách trên máy 320px */
+}
+
+.ct-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 100;
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  border-radius: 0.4rem;
+  background: #333;
+  color: #fff;
+}
+
+/* Màn cảm ứng: nút và ô nhập đủ cao cho ngón tay. Chữ ô nhập dưới 16px thì iPhone tự phóng to trang. */
+@media (pointer: coarse) {
+  .ct-btn,
+  .ct-slider,
+  .ct-screen input[type="text"] {
+    min-height: 2.75rem;
+  }
+  .ct-screen input[type="text"] {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* Đủ rộng thì bài chung nằm giữa hai người ngồi bên, bàn dẹt lại cho đỡ cao. */
+@media (min-width: 640px) {
+  .ct-felt {
+    grid-template-areas:
+      "top-left top-mid top-right"
+      "left info right"
+      "left board right"
+      "low-left me low-right";
+    grid-template-columns: 1fr 1.6fr 1fr;
+    border-radius: 5rem;
+    padding: 0.8rem 1.5rem;
+  }
+  .ct-info {
+    flex-direction: row;
+    gap: 0.8rem;
+  }
+  .ct-hand {
+    grid-template-columns: repeat(13, minmax(0, 3.2rem));
+  }
+}
+
+/* Điện thoại xoay ngang: màn rất thấp nên dàn mặt bàn và khung nút theo chiều ngang. */
+@media (orientation: landscape) and (max-height: 480px) {
+  body:has(.ct-screen) {
+    margin-block: 0.25rem;
+  }
+  .ct-screen {
+    gap: 0.25rem;
+  }
+  .ct-status {
+    padding-block: 0.25rem;
+  }
+  .ct-felt {
+    gap: 0.25rem;
+    padding: 0.3rem 1.2rem;
+    border-radius: 2.5rem;
+  }
+  /* Ô người chơi dẹt lại còn 2 dòng. */
+  .ct-seat {
+    flex-flow: row wrap;
+    justify-content: center;
+    column-gap: 0.5rem;
+    max-width: 14rem;
+    padding-block: 0.15rem;
+  }
+  .ct-seat .ct-cards {
+    width: auto;
+    max-width: 100%;
+  }
+  .ct-seat .ct-card {
+    flex-basis: 1.1rem;
+    height: 1.5rem;
+    line-height: 1;
+  }
+  .ct-board {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.2rem 1rem;
+    padding-block: 0;
+  }
+  .ct-board .ct-card {
+    height: 2.8rem;
+    font-size: 1rem;
+  }
+  .ct-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.4rem;
+  }
+  .ct-actions__bet {
+    flex: 1;
+  }
+  /* Tay 13 lá cần cả bề ngang màn hình. */
+  .ct-actions:has(.ct-hand) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+    padding-block: 0.2rem;
+  }
+  .ct-hand__card .ct-card {
+    height: 2.8rem;
+  }
+  .ct-board .ct-cards--long {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 2.9rem);
+    width: 100%;
+    justify-content: center;
+    gap: 0.15rem;
+  }
+}

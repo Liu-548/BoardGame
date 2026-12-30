@@ -44,6 +44,8 @@ src/
   shared/room/     ← khung phòng chung (BaseRoom, net, protocol...) — Ma Sói dùng
   shared/duel/     ← trận đấu 2 người dùng chung 3 game cờ (đồng hồ, hoà, đi lại, khung client).
                       types/reduce/adapter THUẦN — core/ của game cờ được import; room.ts + client/ thì không
+  shared/card-table/ ← khung client chung cho bàn bài tây (Poker, Xì dách, Tiến lên): mỗi game chỉ
+                      khai báo `TableGame` và tự vẽ bàn của mình
   shared/style.css ← CSS chung mọi màn (biến màu, Tối, cỡ chữ, button/input, dialog)
   shared/beta-link.ts, shared/css.d.ts ← link Beta (Sảnh + Bang!), kiểu cho import CSS
   games/
@@ -83,6 +85,8 @@ src/
     werewolf/        ← Ma Sói: core/ server/ client/ assets/ (cùng quy tắc như bang/)
     co-vua/ co-tuong/ co-vay/ ← 3 game cờ 2 người: core/ (chỉ luật cờ) server/ (1 dòng) client/ (chỉ vẽ bàn).
                       Phần trận đấu chung ở src/shared/duel/ — xem docs/co-chung/02-THIET-KE.md
+    poker/, xi-dach/, tien-len/ ← Poker, Xì dách, Tiến lên: core/ server/ client/. Bộ bài 52 lá + kiểu Card lấy
+                        từ cau-ca/core, phần nhập tên/phòng chờ/nối mạng từ shared/card-table/
     mahjong/         ← MỚI, CHỈ LÀ PLACEHOLDER — chưa có code thật, xem README.md
     coup/            ← MỚI, CHỈ LÀ PLACEHOLDER — chưa có code thật, xem README.md
 test/
@@ -270,9 +274,11 @@ Còn lại Jeff The Clown trong `docs/bang/rules/House_Rule.txt` mục I (nên l
 
 **Bố cục bàn chơi mới + bỏ hotseat (2026-11-08)** — Bang! giờ CHỈ còn chơi qua mạng (hotseat đã xoá theo yêu cầu chủ dự án). Đối thủ là ô gọn quanh bàn (lưới `.round-table`, `TABLE_SLOTS`), trang bị hiện bằng nhóm biểu tượng, nút 👁 mở panel chi tiết, khoảng cách 2 chiều lấy từ `PlayerView.distances` (server tính). Mọi ghi chú cũ bên dưới nhắc tới hotseat/`renderApp()`/nút "Đầy đủ/Gọn" là lịch sử. Xem CHANGELOG mục cùng tên.
 
-**Cờ vua · Cờ tướng · Cờ vây (2026-12-08, đặc tả ở `docs/co-vua|co-tuong|co-vay/` + `docs/co-chung/`):** C1–C3, V1–V5, T1–T5, G1–G6 **XONG, CHƯA COMMIT/MERGE** (đang nằm chưa commit trên cây làm việc — cần tách sang `feature/co-chung` + `feature/co-*` theo quy trình nhánh). 998 test pass, perft khớp, bot đánh hết ván qua `wrangler dev`, kiểm trình duyệt máy tính + điện thoại — xem `docs/co-chung/03-XAY-DUNG.md` mục "Kết quả". Còn lại V6/T6/G7: chủ dự án tự chơi thử rồi đồng ý merge.
+**Cờ vua · Cờ tướng · Cờ vây (2026-12-08, đặc tả ở `docs/co-vua|co-tuong|co-vay/` + `docs/co-chung/`):** C1–C3, V1–V5, T1–T5, G1–G6 **XONG, đã commit và ghép với nhóm Bài tây (2026-12-30, nhánh `feature/ghep-bai-tay-co`), chưa merge vào `main`**. 998 test pass, perft khớp, bot đánh hết ván qua `wrangler dev`, kiểm trình duyệt máy tính + điện thoại — xem `docs/co-chung/03-XAY-DUNG.md` mục "Kết quả". Còn lại V6/T6/G7: chủ dự án tự chơi thử rồi đồng ý merge.
 
 **Ma Sói (game thứ 2, đặc tả ở `docs/werewolf/`, làm theo `03-XAY-DUNG.md`, mỗi lần 1 việc):** **W1-W10 XONG (2026-11-05, đã merge vào `main`, chưa deploy)** — core + khung phòng chung `src/shared/room/` + `WerewolfRoom` + client + thẻ ở Sảnh; M-01..M-10 đã kiểm (xem CHANGELOG). Thêm **Thư viện vai** (2026-11-05, `ROLE_INFO` ở `client/turn.ts`, xem CHANGELOG). Thêm **8 vai mới + Trưởng làng** (2026-11-05, luật 01-LUAT mục 12, test `roles.test.ts`). Để sau: bể role, hoà phiếu bầu lại (01-LUAT mục 10).
+
+**Nhóm "Bài tây" ở Sảnh (2026-12-30):** Câu cá, Poker, Xì dách, Tiến lên nằm chung mục riêng (`group: "bai-tay"` trong `src/hub/ui.ts`). Luật ở `docs/poker/01-LUAT.md`, `docs/xi-dach/01-LUAT.md` và `docs/tien-len/01-LUAT.md`. 1 "trận" = nhiều ván nối tiếp trong cùng 1 `GameState` (giữ chip + rng giữa các ván). Chủ phòng đổi nhanh giữa 4 game này ở menu ☰ (`shared/card-table/host-menu.ts`, `BaseRoom.handleSwitchGame()`). Chưa merge vào `main`, chưa deploy.
 
 > **Lịch sử đầy đủ từng đợt làm việc** (rất dài — chi tiết từng quyết định, từng lần tự kiểm, từng đợt code) đã chuyển sang `CHANGELOG.md`. Đọc file đó khi cần biết TẠI SAO/THẾ NÀO một tính năng cụ thể đã được cài, hoặc còn thiếu gì ở 1 đợt cũ.
 

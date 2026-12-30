@@ -1,4 +1,5 @@
 // Vẽ DOM cho Câu cá: màn nhập tên/mã, phòng chờ, bàn chơi. Không nối mạng — main.ts lo.
+import { roundTable } from "../../../shared/card-table/round-table";
 import type { ServerMessage } from "../../../shared/room/protocol";
 import type { Card } from "../core/types";
 import type { CauCaView } from "../core/view";
@@ -200,7 +201,7 @@ export function renderGame(root: HTMLElement, v: CauCaView, lobby: Lobby, roomCo
   const current = v.players[v.currentSeat];
 
   const top = el("div", "cc-row cc-top");
-  add(top, el("span", "", `Phòng ${roomCode}`), el("span", "cc-muted", `Nọc: ${v.stockCount}`), el("span", "cc-clock"));
+  add(top, el("span", "", `Phòng ${roomCode}`), el("span", "cc-clock"));
   top.appendChild(leaveButton(h.onLeave, !v.over));
   wrap.appendChild(top);
 
@@ -221,20 +222,31 @@ export function renderGame(root: HTMLElement, v: CauCaView, lobby: Lobby, roomCo
   const last = lastMoveText(v);
   if (last) wrap.appendChild(el("p", "cc-muted cc-last", last));
 
-  // Người chơi
-  const seats = el("div", "cc-seats");
-  for (const p of v.players) {
+  // Bàn tròn: người chơi ngồi quanh, bài trên bàn ở giữa.
+  const seats = v.players.map((p) => {
     const pts = p.captured.reduce((t, c) => t + cardPoints(c, v.playerCount), 0) + p.bonus;
     const tags = [p.seat === v.firstSeat ? "đi đầu" : "", p.seat === v.lastSeat ? "đi cuối" : ""].filter(Boolean).join(", ");
-    const box = el("div", `cc-seat ${p.seat === v.currentSeat && !v.over ? "cc-seat--turn" : ""}`);
-    add(box, 
-      el("strong", "", `${p.name}${p.id === me?.id ? " (bạn)" : ""}`),
-      el("span", "cc-muted", tags),
-      el("span", "", `${p.handCount} lá trên tay · ăn ${p.captured.length} lá · ${pts} điểm${p.bonus ? ` (kinh +${p.bonus})` : ""}`),
+    const box = el("div", `ct-seat ${p.seat === v.currentSeat && !v.over ? "ct-seat--turn" : ""}`);
+    add(box,
+      el("strong", "", p.id === me?.id ? "Bạn" : p.name),
+      el("span", "", `${pts} điểm${p.bonus ? ` (kinh +${p.bonus})` : ""}`),
+      el("span", "", `tay ${p.handCount} · ăn ${p.captured.length}`),
     );
-    seats.appendChild(box);
+    if (tags) box.appendChild(el("span", "ct-muted", tags));
+    return box;
+  });
+  const info = el("div");
+  add(info, el("strong", "", "Trên bàn"), el("span", "", `Nọc: ${v.stockCount}`));
+  const table = el("div", "cc-cards cc-table");
+  const pendingTargets = myPending ? captureTargets(v.pending!.card, v.table) : [];
+  for (const c of v.table) {
+    const lit = myPending ? pendingTargets.some((t) => sameCard(t, c)) : myTurn && !v.pending && selected !== null && canCapture(selected, c);
+    table.appendChild(cardButton(c, lit ? "cc-card--lit" : "", lit ? () => h.onTable(c) : null));
   }
-  wrap.appendChild(seats);
+  if (v.table.length === 0) table.appendChild(el("span", "ct-muted", "(trống)"));
+  const board = el("div");
+  board.appendChild(table);
+  wrap.appendChild(roundTable(seats, me?.seat ?? 0, info, board));
 
   // Lá kinh
   if (v.peek) {
@@ -242,17 +254,6 @@ export function renderGame(root: HTMLElement, v: CauCaView, lobby: Lobby, roomCo
     const text = v.peek.rank === 1 ? `Lá kinh là ${cardText(v.peek)} — ${lastName} được thưởng.` : `Bạn kinh được lá ${cardText(v.peek)} (chỉ mình bạn thấy).`;
     wrap.appendChild(el("p", "cc-peek", text));
   }
-
-  // Bàn
-  wrap.appendChild(el("h2", "cc-h2", "Trên bàn"));
-  const table = el("div", "cc-cards");
-  const pendingTargets = myPending ? captureTargets(v.pending!.card, v.table) : [];
-  for (const c of v.table) {
-    const lit = myPending ? pendingTargets.some((t) => sameCard(t, c)) : myTurn && !v.pending && selected !== null && canCapture(selected, c);
-    table.appendChild(cardButton(c, lit ? "cc-card--lit" : "", lit ? () => h.onTable(c) : null));
-  }
-  if (v.table.length === 0) table.appendChild(el("span", "cc-muted", "(trống)"));
-  wrap.appendChild(table);
 
   // Bài tay
   if (me && !v.over) {

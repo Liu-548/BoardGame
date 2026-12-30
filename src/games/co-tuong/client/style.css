@@ -1,22 +1,22 @@
 /* Bàn cờ tướng (T-60..T-63): khung giữ tỉ lệ ảnh bàn 509×562, quân đặt theo phần trăm. */
-.ct-board {
+.tuong-board {
   position: relative;
   aspect-ratio: 509 / 562;
   background: #e8c88f;
   border-radius: 0.3rem;
   user-select: none;
 }
-.ct-bg {
+.tuong-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.ct-bg--flip {
+.tuong-bg--flip {
   transform: rotate(180deg);
 }
-.ct-spot {
+.tuong-spot {
   position: absolute;
   width: 10.4%; /* 53 / 509 — 1 ô */
   aspect-ratio: 1;
@@ -31,29 +31,29 @@
   align-items: center;
   justify-content: center;
 }
-.ct-piece {
+.tuong-piece {
   width: 95%;
   pointer-events: none;
   -webkit-user-drag: none;
 }
-.ct-spot--last::before {
+.tuong-spot--last::before {
   content: "";
   position: absolute;
   inset: 2%;
   border-radius: 50%;
   border: 3px solid rgba(31, 111, 139, 0.75);
 }
-.ct-spot--sel .ct-piece {
+.tuong-spot--sel .tuong-piece {
   filter: drop-shadow(0 0 4px #1f6f8b) drop-shadow(0 0 4px #1f6f8b);
 }
-.ct-spot--check::after {
+.tuong-spot--check::after {
   content: "";
   position: absolute;
   inset: -4%;
   border-radius: 50%;
   border: 4px solid #e01d1d;
 }
-.ct-dot {
+.tuong-dot {
   position: absolute;
   width: 32%;
   height: 32%;
@@ -61,7 +61,7 @@
   background: rgba(20, 85, 30, 0.6);
   pointer-events: none;
 }
-.ct-ring {
+.tuong-ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;

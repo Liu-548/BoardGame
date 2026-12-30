@@ -89,7 +89,7 @@ async function setupRoom(game: string, config: Record<string, unknown>) {
   const c = new Bot(game, room, "BotC");
   await c.open();
   const rejected = await c.waitFor((m) => m.type === "join_rejected");
-  expect((rejected as { reason: string }).reason).toBe("Phòng đã đầy");
+  expect((rejected as { reason: string }).reason).toBe("Phòng đã đầy (tối đa 2 người)");
   c.close();
   expect(a.lobby!.ownerId).toBe(a.id);
   // Người không phải chủ phòng không sửa cấu hình được; chủ phòng sửa được, cấu hình sai bị từ chối.

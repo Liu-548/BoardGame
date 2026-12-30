@@ -2003,3 +2003,58 @@ Làm theo `docs/co-chung/02-THIET-KE.md` + `docs/<game>/02-THIET-KE.md` (chủ d
 - **Nối vào dự án**: `server/index.ts` (đường `/co-vua|co-tuong|co-vay/room/<mã>`), `wrangler.jsonc` (3 binding cả gốc lẫn beta, migration v4/v5/v6, `run_worker_first` chỉ `/…/room/*`), `hub/ui.ts` + `hub/style.css` (3 thẻ + poster), `main.ts` (bảng `BOARD_GAMES`), `shared/invite.ts` (link mời 3 game).
 - **Lỗi bắt được lúc chạy thử**: `run_worker_first: "/co-vua/*"` làm Worker chặn luôn ảnh `/co-vua/pieces/*.svg` (404) → thu về `/co-vua/room/*`. Biên bản cờ tướng "trước/sau" bị đảo → sửa thứ tự + test.
 - **Kiểm**: `tsc --noEmit` sạch, `vitest run` 998/998 (60 test mới; perft cờ vua 4 tầng + Kiwipete, cờ tướng 3 tầng). Bot WebSocket qua `wrangler dev` (`test/co-chung/bot-live.test.ts`, chạy khi có `BOT_SERVER`): cờ vua 3 ván (hết do không đủ quân / 50 nước), cờ tướng 3 ván (60 nước không ăn quân / chiếu bí), cờ vây 9×9 chấp 2 + 19×19, kèm mọi đường chặn gian lận, hoà, đi lại, rớt mạng, ván mới. Trình duyệt thật (`test/co-chung/ui-browser.py`, Chromium, máy tính + điện thoại dọc + điện thoại ngang): 23/23 kịch bản đạt, không lỗi JavaScript.
+
+## Nhóm Bài tây ở Sảnh + Poker + Xì dách (2026-12-30)
+
+Luật chốt với chủ dự án trước khi viết `core/`: `docs/poker/01-LUAT.md`, `docs/xi-dach/01-LUAT.md`.
+
+- **Sảnh**: mục riêng "Bài tây" gồm Câu cá, Poker, Xì dách (`group: "bai-tay"` ở `GAMES`).
+- **`src/shared/card-table/`**: khung client chung cho 2 game mới (nhập tên, phòng chờ, nối mạng, F5 vào lại phòng, đồng hồ, bấm 2 lần mới rời/huỷ trận). Câu cá giữ nguyên code cũ.
+- **Poker**: Texas Hold'em 2–8 người, chơi tới người cuối, mù tăng mỗi 5 ván, tất tay + hũ phụ.
+- **Xì dách**: 2–8 người, cái xoay vòng (sau 1/2/3/5 ván) hoặc cố định là chủ phòng, cái xét từng người, xì bàng x3, xì dách/ngũ linh x2, chip được phép âm.
+- 1 trận gồm nhiều ván trong cùng 1 `GameState`, vì `BaseRoom` tạo state mới mỗi lần bấm Bắt đầu nên không giữ chip qua ván được.
+- Người vắng: hết giờ 1 lần thì lượt sau chỉ chờ 8 giây. Cả ván không ai bấm thì trận dừng hẳn (không đặt alarm nữa) để phòng bỏ hoang không chạy mãi.
+- `wrangler.jsonc`: migration dùng tag v7 (Poker), v8 (Xì dách). v4–v6 đã dành cho cờ vua/cờ tướng/cờ vây, nên **phải ghép code 3 game cờ trước khi deploy**.
+- Kiểm: `tsc --noEmit` sạch, 1003 test pass (có bot chơi 300 trận Poker, 500 trận Xì dách, tổng chip luôn khớp). Bộ chấm bài Poker khớp tần suất chuẩn trên cả 2.598.960 tay 5 lá. Tự chơi bằng Playwright + `wrangler dev` ở cỡ điện thoại và máy tính (Poker 3 và 8 người, Xì dách 3 người đủ 10 ván), không lỗi console. Chưa thử trên điện thoại thật.
+- **Kiểm và sửa trên điện thoại (cùng ngày)**: 8 máy giả lập cùng 1 bàn 8 người (320×568 tới 430×932, xoay ngang 844×390 và 667×375, chữ Lớn, giao diện Sáng), chạy cả nhân Chrome lẫn nhân Safari (WebKit). Lỗi tìm thấy và đã sửa trong `card-table/style.css`: xoay ngang thì khung nút che lá chung, máy nhỏ/chữ to thì lá thứ 5 rớt dòng, nút xoay ngang chỉ cao 36px (giờ 44px). Đã thử tắt server 3 giây (tự nối lại, giữ nguyên bài) và bỏ máy quá 30 giây (máy đi giúp, bàn chạy tiếp). Vẫn chưa thử trên điện thoại thật.
+
+## Chủ phòng đổi nhanh sang game bài tây khác (2026-12-30)
+
+- Menu chủ phòng (`src/shared/card-table/host-menu.ts`, dùng chung Câu cá/Poker/Xì dách): ở phòng chờ hiện sẵn, trong trận bấm ☰. Có "Đổi cả phòng sang…" và "Huỷ trận" (dời từ cuối trang lên). Đang chơi thì phải bấm 2 lần vì trận hiện tại bị huỷ.
+- **Cách chạy**: mỗi game vẫn là 1 Durable Object riêng. Phòng cũ gửi danh sách ghế sang phòng cùng mã của game mới (`/import`, chỉ gọi được từ phòng khác), dọn phòng mình, rồi báo `switch_game` để mọi máy tự nối qua. Giữ mã phòng, tên, thứ tự ghế nên chủ phòng không đổi. Chip không mang theo.
+- Ai rớt mạng đúng lúc đổi: mở lại trong 30 phút được dẫn sang game mới (`MOVED_KEY`). Mã phòng đang có nhóm khác dùng ở game kia, hoặc quá số người tối đa (Câu cá 4 người) thì từ chối, cả phòng ở yên.
+- `RoomClient` bỏ qua tin tới trễ sau khi đã rời phòng (trước đây có thể vẽ đè lên màn mới).
+- Kiểm: 1006 test, Playwright 6 máy trên nhân Chrome và Safari: đổi vòng Poker → Xì dách → Câu cá → Poker, F5, rớt mạng lúc đổi, khách giả lệnh bị chặn. Chưa làm cho Bang!/Ma Sói.
+
+## Bàn tròn cho Câu cá, Poker, Xì dách (2026-12-30)
+
+- `src/shared/card-table/round-table.ts`: mình ngồi dưới cùng, người khác quanh bàn theo chiều kim đồng hồ (cùng kiểu `TABLE_SLOTS` của Bang!), bài chung ở giữa. Người đang tới lượt viền vàng. Xếp bằng lưới CSS, không `position: absolute`.
+- Xì dách: tới lượt cái xét thì chạm thẳng vào ô người chơi (cả ô là nút) thay cho nút "Xét" riêng. Bài nhà cái chỉ hiện ở giữa bàn. Câu cá: số lá nọc dời vào giữa bàn.
+- Hàng bài chung đặt sát trên để khung nút dính đáy không che trên máy thấp; xoay ngang thì ô người chơi dẹt lại.
+- Kiểm: Playwright nhân Chrome + Safari, bàn 8 người ở 8 cỡ màn hình (Câu cá 4 người, chơi hết ván), không ô nào đè nhau hay tràn, 4 máy thấy cùng một thứ tự ngồi.
+
+## Tiến lên miền Nam (2026-12-30)
+
+Luật: `docs/tien-len/01-LUAT.md` (chỗ tự chọn có dấu (*)).
+
+- Dùng lại nguyên khung bài tây: phòng chờ, bàn tròn, đồng hồ, F5 vào lại, menu đổi game (giờ là 4 game). Hàm `choice()` dời từ Xì dách sang `card-table/dom.ts` để dùng chung.
+- `core/combo.ts` nhận bộ và so đè/chặt, client dùng chung để bật/tắt nút Đánh và báo "Chưa thành bộ"/"Chưa đè được". Server vẫn kiểm lại từng nước.
+- Tay 13 lá xếp 7 lá mỗi hàng trên điện thoại dọc, 1 hàng khi xoay ngang. Hết ván thì lật bài còn lại của mọi người.
+- `wrangler.jsonc`: migration v9 (`TienLenRoom`). Vẫn phải ghép code 3 game cờ (v4–v6) trước khi deploy.
+- Kiểm: 72 test mới (có bot chơi 60 trận), Playwright nhân Chrome + Safari ở 8 cỡ màn hình, chơi hết trận 5 ván với 2, 3, 4 người. Sảnh 12 lá và chặt heo được dựng giả để xem giao diện. Chưa thử điện thoại thật.
+
+## Khoá số người chơi (2026-12-30)
+
+- **Lỗi đã sửa:** người vào giữa trận được xếp "chờ trận sau" mà không đếm chỗ, nên trận kế có thể quá số người tối đa (Tiến lên 5–6 người thì hết bài để chia).
+- Khoá nằm ở khung phòng chung (`src/shared/room/`) nên áp dụng cho Tiến lên, Câu cá (4), Poker, Xì dách (8), Ma Sói (20). Bang! có khung riêng, vốn đã chặn trên 8 người lúc bắt đầu.
+- 4 lớp: vào phòng (kể cả giữa trận), đổi game, chen vào lúc nhóm đang chuyển game (giữ chỗ 30 giây, `heldUntil`), và lúc bấm Bắt đầu (`tooManyPlayers`).
+- Tính chỗ bằng `takenSeats()`: thoát ở phòng chờ thì nhả chỗ cho người khác, rớt mạng giữa trận vẫn giữ chỗ.
+- Menu chủ phòng khoá nút game không đủ chỗ và ghi rõ lý do.
+
+## Ghép 3 game cờ + sửa giao diện với nhóm Bài tây (2026-12-30, nhánh `feature/ghep-bai-tay-co`)
+
+- Ghép `fix/review-nguoi-dung` (cờ vua, cờ tướng, cờ vây, link mời, F5 cho Bang!) với `feature/khoa-so-nguoi` (Poker, Xì dách, Tiến lên, đổi game, bàn tròn). `wrangler.jsonc` đủ migration v1–v9.
+- **Lỗi do ghép, đã sửa:** cờ tướng và khung bài tây cùng dùng class `.ct-board` nên bàn bài bị tô màu gỗ và kéo cao. Cờ tướng đổi tiền tố sang `tuong-`.
+- Câu cá giữ cả 2 phần: nút rời bấm 2 lần, luật chơi, link mời (bản sửa giao diện) và bàn tròn, menu chủ phòng (bản bài tây). Poker/Xì dách/Tiến lên chưa có link mời.
+- Khoá số người áp dụng luôn cho 3 game cờ: đủ 2 người thì người thứ 3 bị từ chối, kể cả giữa ván.
+- Test bot chơi hàng trăm trận được nới giới hạn 30 giây (máy bận có thể quá 5 giây mặc định).

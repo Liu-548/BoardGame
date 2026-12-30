@@ -11,6 +11,7 @@ export type ClientMessage =
   // Chỉ chủ phòng, chỉ bản thử nghiệm: kết thúc pha hiện tại ngay (như hết giờ). `token` = mã pha client đang
   // thấy (GameAdapter.phaseToken); pha đã đổi (vd vừa tự hết giờ) thì server bỏ qua, tránh bỏ qua liền 2 pha.
   | { type: "skip_phase"; token: number | null }
+  | { type: "switch_game"; game: string } // chỉ chủ phòng, chỉ game bài tây: đưa cả phòng sang game khác cùng mã
   | { type: "ping" };
 
 export interface LobbyPlayer {
@@ -34,4 +35,5 @@ export type ServerMessage =
       inGame: boolean; // ván đang chơi (ván đã kết thúc tính là KHÔNG — phòng chờ dùng được ngay)
     }
   | { type: "state"; view: unknown; serverNow: number }
+  | { type: "switch_game"; game: string } // phòng đã sang game này: client tự nối qua, cùng tên và mã phòng
   | { type: "error"; message: string };

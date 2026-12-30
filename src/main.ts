@@ -11,6 +11,13 @@ import { mountCauCa, resumeCauCa } from "./games/cau-ca/client/main";
 import { coVua } from "./games/co-vua/client/main";
 import { coTuong } from "./games/co-tuong/client/main";
 import { coVay } from "./games/co-vay/client/main";
+import { mountTableGame, resumeTableGame } from "./shared/card-table/client";
+import { toast } from "./shared/card-table/dom";
+import { CARD_GAMES } from "./shared/card-table/games";
+import type { CardGameId, NextGame } from "./shared/card-table/games";
+import { pokerGame } from "./games/poker/client/main";
+import { xiDachGame } from "./games/xi-dach/client/main";
+import { tienLenGame } from "./games/tien-len/client/main";
 
 const root = document.getElementById("game-root") as HTMLDivElement;
 
@@ -36,13 +43,27 @@ function onSelectGame(id: HubGameId): void {
   } else if (id === "werewolf") {
     document.body.classList.remove("landing-bg");
     mountWerewolf(root, showHub);
-  } else if (id === "cau-ca") {
-    document.body.classList.remove("landing-bg");
-    mountCauCa(root, showHub);
   } else if (isBoardGame(id)) {
     document.body.classList.remove("landing-bg");
     BOARD_GAMES[id].mount(root, showHub);
+  } else if (id !== "mahjong" && id !== "coup") {
+    openCardGame(id);
   }
+}
+
+function openCardGame(id: CardGameId, session?: NextGame["session"]): void {
+  document.body.classList.remove("landing-bg");
+  if (id === "cau-ca") mountCauCa(root, exitCardGame, session);
+  else if (id === "poker") mountTableGame(pokerGame, root, exitCardGame, session);
+  else if (id === "xi-dach") mountTableGame(xiDachGame, root, exitCardGame, session);
+  else mountTableGame(tienLenGame, root, exitCardGame, session);
+}
+
+// Rời game bài tây: về Sảnh, hoặc sang thẳng game chủ phòng vừa đổi (`next`).
+function exitCardGame(next?: NextGame): void {
+  if (!next) return showHub();
+  openCardGame(next.game, next.session);
+  toast(`Phòng đã đổi sang ${CARD_GAMES.find((g) => g.id === next.game)?.title}`);
 }
 
 function onToggleLockedNote(id: HubGameId): void {
@@ -60,13 +81,16 @@ if (invite?.game === "bang") {
   mountWerewolf(root, showHub, undefined, invite.code);
 } else if (invite?.game === "cau-ca") {
   document.body.classList.remove("landing-bg");
-  mountCauCa(root, showHub, undefined, invite.code);
+  mountCauCa(root, exitCardGame, undefined, invite.code);
 } else if (invite && isBoardGame(invite.game)) {
   document.body.classList.remove("landing-bg");
   BOARD_GAMES[invite.game].mount(root, showHub, undefined, invite.code);
 } else if (
   !resumeWerewolf(root, showHub) &&
-  !resumeCauCa(root, showHub) &&
+  !resumeCauCa(root, exitCardGame) &&
+  !resumeTableGame(pokerGame, root, exitCardGame) &&
+  !resumeTableGame(xiDachGame, root, exitCardGame) &&
+  !resumeTableGame(tienLenGame, root, exitCardGame) &&
   !Object.values(BOARD_GAMES).some((g) => g.resume(root, showHub)) &&
   !resumeBang(showHub)
 ) {

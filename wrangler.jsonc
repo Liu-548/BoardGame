@@ -9,7 +9,10 @@
       { "name": "CAU_CA_ROOM", "class_name": "CauCaRoom" },
       { "name": "CO_VUA_ROOM", "class_name": "CoVuaRoom" },
       { "name": "CO_TUONG_ROOM", "class_name": "CoTuongRoom" },
-      { "name": "CO_VAY_ROOM", "class_name": "CoVayRoom" }
+      { "name": "CO_VAY_ROOM", "class_name": "CoVayRoom" },
+      { "name": "POKER_ROOM", "class_name": "PokerRoom" },
+      { "name": "XI_DACH_ROOM", "class_name": "XiDachRoom" },
+      { "name": "TIEN_LEN_ROOM", "class_name": "TienLenRoom" }
     ]
   },
   "migrations": [
@@ -18,7 +21,10 @@
     { "tag": "v3", "new_sqlite_classes": ["CauCaRoom"] },
     { "tag": "v4", "new_sqlite_classes": ["CoVuaRoom"] },
     { "tag": "v5", "new_sqlite_classes": ["CoTuongRoom"] },
-    { "tag": "v6", "new_sqlite_classes": ["CoVayRoom"] }
+    { "tag": "v6", "new_sqlite_classes": ["CoVayRoom"] },
+    { "tag": "v7", "new_sqlite_classes": ["PokerRoom"] },
+    { "tag": "v8", "new_sqlite_classes": ["XiDachRoom"] },
+    { "tag": "v9", "new_sqlite_classes": ["TienLenRoom"] }
   ],
   // Phục vụ file client đã build (npm run build -> dist/) CHUNG domain với
   // Worker. "run_worker_first": ["/room/*", "/werewolf/*"] nghĩa là đường dẫn /room/... LUÔN
@@ -26,7 +32,7 @@
   // phục vụ thẳng file tĩnh trong dist/, không chạy Worker cho nhanh.
   "assets": {
     "directory": "./dist",
-    "run_worker_first": ["/room/*", "/werewolf/*", "/cau-ca/*", "/co-vua/room/*", "/co-tuong/room/*", "/co-vay/room/*"]
+    "run_worker_first": ["/room/*", "/werewolf/*", "/cau-ca/*", "/co-vua/room/*", "/co-tuong/room/*", "/co-vay/room/*", "/poker/room/*", "/xi-dach/room/*", "/tien-len/room/*"]
   },
   // Bản Beta song song — Worker RIÊNG (`bang-boardgame-beta`, ra URL riêng
   // .../bang-boardgame-beta.<tài khoản>.workers.dev), deploy bằng `npm run
@@ -50,7 +56,10 @@
           { "name": "CAU_CA_ROOM", "class_name": "CauCaRoom" },
           { "name": "CO_VUA_ROOM", "class_name": "CoVuaRoom" },
           { "name": "CO_TUONG_ROOM", "class_name": "CoTuongRoom" },
-          { "name": "CO_VAY_ROOM", "class_name": "CoVayRoom" }
+          { "name": "CO_VAY_ROOM", "class_name": "CoVayRoom" },
+          { "name": "POKER_ROOM", "class_name": "PokerRoom" },
+          { "name": "XI_DACH_ROOM", "class_name": "XiDachRoom" },
+          { "name": "TIEN_LEN_ROOM", "class_name": "TienLenRoom" }
         ]
       }
     }

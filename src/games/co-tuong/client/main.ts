@@ -31,8 +31,8 @@ function renderBoard(host: HTMLElement, v: View, api: { move(m: XiangqiMove): vo
   const flip = v.me === "black"; // T-61: Đen ở dưới
   const king = v.pos.inCheck ? pos.board.findIndex((p) => p?.side === pos.turn && p.type === "K") : -1;
 
-  const board = el("div", "ct-board");
-  const bg = el("img", `ct-bg ${flip ? "ct-bg--flip" : ""}`);
+  const board = el("div", "tuong-board");
+  const bg = el("img", `tuong-bg ${flip ? "tuong-bg--flip" : ""}`);
   bg.src = "/co-tuong/board/board.svg";
   bg.alt = "";
   bg.draggable = false;
@@ -41,22 +41,22 @@ function renderBoard(host: HTMLElement, v: View, api: { move(m: XiangqiMove): vo
     const c = flip ? 8 - colOf(p) : colOf(p);
     const r = flip ? 9 - rowOf(p) : rowOf(p);
     const piece = pos.board[p];
-    const spot = el("button", "ct-spot");
+    const spot = el("button", "tuong-spot");
     spot.type = "button";
     spot.style.left = pct(42.5 + 53 * c, W);
     spot.style.top = pct(42.5 + 53 * r, H);
     spot.setAttribute("aria-label", piece ? `${PIECE_NAME[piece.type]} ${COLOR[piece.side]}` : `điểm ${colOf(p) + 1}-${rowOf(p) + 1}`);
-    if (v.pos.lastMove && (v.pos.lastMove.from === p || v.pos.lastMove.to === p)) spot.classList.add("ct-spot--last");
-    if (p === selected) spot.classList.add("ct-spot--sel");
-    if (p === king) spot.classList.add("ct-spot--check");
+    if (v.pos.lastMove && (v.pos.lastMove.from === p || v.pos.lastMove.to === p)) spot.classList.add("tuong-spot--last");
+    if (p === selected) spot.classList.add("tuong-spot--sel");
+    if (p === king) spot.classList.add("tuong-spot--check");
     if (piece) {
-      const pic = el("img", "ct-piece");
+      const pic = el("img", "tuong-piece");
       pic.src = `/co-tuong/pieces/${piece.side}_${FILE[piece.type]}.svg`;
       pic.alt = "";
       pic.draggable = false;
       spot.appendChild(pic);
     }
-    if (targets.includes(p)) spot.appendChild(el("span", piece ? "ct-ring" : "ct-dot"));
+    if (targets.includes(p)) spot.appendChild(el("span", piece ? "tuong-ring" : "tuong-dot"));
     spot.addEventListener("click", () => {
       if (!myTurn) return;
       if (selected !== null && targets.includes(p)) return api.move({ from: selected, to: p });

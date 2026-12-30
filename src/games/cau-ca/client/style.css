@@ -89,29 +89,13 @@
   font-weight: bold;
 }
 
-.cc-seats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 0.5rem;
-}
-.cc-seat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.5rem;
-  border: 1px solid var(--color-card-border);
-  border-radius: 0.4rem;
-  font-size: 0.9rem;
-}
-.cc-seat--turn {
-  border-color: #1f6f8b;
-  box-shadow: 0 0 0 2px #1f6f8b;
-}
-
 .cc-cards {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+.cc-table {
+  justify-content: center;
 }
 .cc-card {
   min-width: 3rem;
